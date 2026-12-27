@@ -25,7 +25,7 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 
     <li class="todoList"><div>add '(dis)like with smiley' per comment too.</div></li>
 
-    <li class="todoList"><div>add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments, a list named 'Music', listing all of the youtube video names (and descriptions in a onhover popup). A click on any item in that list would bring the comment it's posted into, in to view.</div></li>
+    <li class="todoList"><div>(DONE) add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments, a list named 'Music', listing all of the youtube video names (and descriptions in a onhover popup). A click on any item in that list would bring the comment it's posted into, in to view.</div></li>
 
      <li class="todoList"><div>add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments,<br/>a list named 'History', listing all of the previously visited comments during this page load, as poster's display name plus time passed since posting that comment, and an onhover popup that lists the complete HTML and CSS for that comment.</div></li>
 

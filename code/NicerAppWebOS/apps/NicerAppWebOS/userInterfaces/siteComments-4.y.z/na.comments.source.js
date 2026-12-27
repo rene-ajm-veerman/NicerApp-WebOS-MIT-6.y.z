@@ -196,7 +196,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
                         setTimeout(function(sc,top){
                                 sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
-                        }, 2000, sc, top);
+                        }, 500, sc, top);
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
 
@@ -600,7 +600,13 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         na.c._toolbarMeta = { cats: cats, hashes: hashes, mentions: mentions };
 
         var html = '<div class="naComments_toolbarPanel">';
-        html += '<h3 class="naComments_toolbarHeading">Categories</h3>';
+        html += '<div class="naComments_tabBar" role="tablist">';
+        [ ['naComments_catMenu', 'Categories'], ['naComments_hashMenu', 'Hashtags'],
+          ['naComments_mentionMenu', 'Mentions'], ['naComments_recentMenu', 'Recent'] ].forEach(function (t) {
+            html += '<div id="' + t[0] + '_tab" class="vividButton naComments_tab" theme="dark" role="tab" tabindex="0"'
+                 +  ' data-page="' + t[0] + '">' + t[1] + '</div>';
+        });
+        html += '</div>';
         html += '<ul class="naComments_catList vividMenu_mainUL" id="naComments_catMenu">';
 
         var catKeys = Object.keys(cats).sort();
@@ -622,7 +628,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         }
         html += '</ul>';
 
-        html += '<h3 class="naComments_toolbarHeading">Hashtags</h3>';
         html += '<ul class="naComments_hashList vividMenu_mainUL" id="naComments_hashMenu">';
 
         var hashKeys = Object.keys(hashes).sort();
@@ -645,7 +650,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         html += '</ul>';
 
         // flat list, newest first
-        html += '<h3 class="naComments_toolbarHeading">Mentions</h3>';
         html += '<ul class="naComments_mentionList vividMenu_mainUL" id="naComments_mentionMenu">';
         const mentionKeys = Object.keys(mentions).sort();
         if (!mentionKeys.length) html += '<li class="naComments_toolbarEmpty">(none loaded)</li>';
@@ -662,7 +666,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         html += '</ul>';
 
 
-        html += '<h3 class="naComments_toolbarHeading">Recent arrivals</h3>';
         html += '<ul class="naComments_recentList vividMenu_mainUL" id="naComments_recentMenu">';
         const recent = na.c._recent || [];
         if (!recent.length) html += '<li class="naComments_toolbarEmpty">(nothing new yet)</li>';
@@ -680,6 +683,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             $tb.html(html);
         }
 
+
         // Optional: if the full naVividMenu class is present, initialise the two lists
         // so they get the framework's visual treatment. Safe no-op when absent.
         try {
@@ -695,6 +699,91 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 }
             }
         } catch (e) { debugger; }
+
+        // must run after naVividMenu, which overwrites each list's className
+        // Categories on page load; later rebuilds keep the visitor's choice
+        na.c.initToolbarTabs();
+    },
+
+    initToolbarTabs : function () {
+        const panel = document.querySelector('#siteToolbarRight .naComments_toolbarPanel');
+        if (!panel) return;
+
+        panel.querySelectorAll('.naComments_tab').forEach(function (tab) {
+            if (typeof vividUserInterface_2D_button === 'function') {
+                na.site.c.buttons['#' + tab.id] = new vividUserInterface_2D_button(tab);
+            }
+            $(tab).off('.naTab')
+                .on('click.naTab', function (event) {
+                    na.c.onclick_toolbarButton($.extend(true, {}, event), this.innerHTML);
+                })
+                .on('keydown.naTab', function (event) {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    na.c.onclick_toolbarButton($.extend(true, {}, event), this.innerHTML);
+                });
+        });
+
+        // keep the open menu at full height when the toolbar is resized or slides in
+        const tb = document.querySelector('#siteToolbarRight');
+        if (!na.c._toolbarResizer && window.ResizeObserver) {
+            na.c._toolbarResizer = new ResizeObserver(() => na.c.fitToolbarMenu());
+            na.c._toolbarResizer.observe(tb);
+        }
+
+        na.c.showToolbarTab(na.c._activeTab || 'naComments_catMenu');
+    },
+
+    // button label => the vividMenu it is tied to
+    toolbarMenus : {
+        Categories : 'naComments_catMenu',
+        Hashtags : 'naComments_hashMenu',
+        Mentions : 'naComments_mentionMenu',
+        Recent : 'naComments_recentMenu'
+    },
+
+    /**
+     * Shared handler for all toolbar buttons.
+     * @param {Object} event  jQuery clone of the event object
+     * @param {string} label  innerHTML of the button
+     */
+    onclick_toolbarButton : function (event, label) {
+        const pageID = na.c.toolbarMenus[label.trim()];
+        if (pageID) na.c.showToolbarTab(pageID);
+    },
+
+    // give the open menu all the height that's left inside #siteToolbarRight
+    fitToolbarMenu : function () {
+        const tb = document.querySelector('#siteToolbarRight');
+        const ul = tb && tb.querySelector('.naComments_toolbarPanel > ul:not(.naComments_tabPageHidden)');
+        if (!ul) return;
+        const h = Math.floor(tb.getBoundingClientRect().bottom - ul.getBoundingClientRect().top - 10);
+        if (h <= 0) return;
+        ul.style.setProperty('height', h + 'px', 'important');
+        ul.style.setProperty('max-height', h + 'px', 'important');
+    },
+
+    showToolbarTab : function (pageID) {
+        const panel = document.querySelector('#siteToolbarRight .naComments_toolbarPanel');
+        if (!panel) return;
+        if (!panel.querySelector('[data-page="' + pageID + '"]')) pageID = 'naComments_catMenu';
+
+        na.c._activeTab = pageID;
+
+        panel.querySelectorAll('.naComments_tab').forEach(function (tab) {
+            const on = tab.dataset.page === pageID;
+            tab.classList.toggle('naComments_tabActive', on);
+            tab.setAttribute('aria-selected', on);
+        });
+        panel.querySelectorAll(':scope > ul').forEach(function (ul) {
+            ul.classList.toggle('naComments_tabPageHidden', ul.id !== pageID);
+        });
+        // close any submenu left open on the page we're leaving
+        $('.naComments_toolbarSubmenu', panel).css('display', 'none').removeClass('naComments_toolbarSubmenuVisible');
+
+        na.c.fitToolbarMenu();
+        const menu = document.getElementById(pageID);
+        if (menu) menu.scrollIntoView({ block : 'nearest' });
     },
 
     /**

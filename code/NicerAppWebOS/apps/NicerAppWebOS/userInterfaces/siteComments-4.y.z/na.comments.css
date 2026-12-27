@@ -472,3 +472,33 @@ top: auto !important;
 flex: 0 1 auto;           /* only as tall as its content */
 max-height: 20%;          /* then scroll */
 }
+
+/* toolbar tabs : one list per tab page */
+#siteToolbarRight .naComments_tabBar {
+flex: 0 0 auto;
+display: grid;
+grid-template-columns: 1fr 1fr;   /* 4 buttons => 2 rows */
+gap: 6px;
+margin-bottom: 12px;
+}
+#siteToolbarRight .naComments_tab {
+position: relative;   /* .vividButton is absolute by default */
+padding: 4px 8px;
+font-size: 0.9rem;
+border-radius: 8px;
+background: rgba(30,60,100,0.55);
+color: white;
+cursor: pointer;
+}
+#siteToolbarRight .naComments_tab.naComments_tabActive {
+background: rgba(0,90,220,0.7);
+color: lime;
+}
+#siteToolbarRight .naComments_toolbarPanel > ul.naComments_tabPageHidden {
+display: none !important;
+}
+#siteToolbarRight .naComments_toolbarPanel > #naComments_recentMenu {
+flex: 1 1 0;
+max-height: none;     /* has the whole page to itself now */
+margin-bottom: 0;
+}

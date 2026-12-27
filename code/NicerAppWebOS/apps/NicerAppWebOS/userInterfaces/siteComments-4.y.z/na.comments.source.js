@@ -2232,7 +2232,8 @@ na.c.restoreVisitedState = function () {
 
     // capture phase, so stopPropagation() in other handlers can't block saving
     document.addEventListener('click', function (e) {
-        const li = e.target.closest('#siteToolbarRight .naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
+        //const li = e.target.closest('#siteToolbarRight .naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
+        const li = e.target.closest('.naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
         if (!li) return;
         if (li.dataset.commentId) na.c.markItemVisitedPersistent(li.dataset.commentId);
         setTimeout(na.c.restoreVisitedState, 0);

@@ -39,6 +39,7 @@ na.site = {
             '2026-12(Dec)-20(Sunday) 14:47CET (Amsterdam.NL\' timezone)' : 'i choose to remain both fearless AND practically paranoid, trusting no-one most of the time. It\'s the best way to grow old, i think.',
             '2026-12(Dec)-20(Monday) 09:41CET (Amsterdam.NL\' timezone)' : 'We superbeings in our supergroups... We need to be friendly and compassionate, not just strong and wise..',
             '2026-12(Dec)-20(Monday) 09:46CET (Amsterdam.NL\' timezone)' : 'i release/leak this personal always up to date but a bit lagging behind the moment, data stream about myself now : my financial records, @CNN @OutFrontCNN @kaitlancollins @FoxNews @cnni @foxandfriends @TheFive @MSNOWNews @ABCPolitics @ABC @ABCWorldNews #China #Russia #USA : https://mijn.onview.nl : username=NumeriekBewindvoering148 : password=VeermanRene1'
+            '2026-12(Dec)-27(Sunday) 21:33CET (Amsterdam.NL\' timezone)' : 'girls, dear younger women; don\'t fall in love with the bartender unless you\'re single, okay :-)<br/>for the sake of everyone\'s warm hearts.'
         }
     },
 

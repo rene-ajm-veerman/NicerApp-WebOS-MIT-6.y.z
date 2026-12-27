@@ -2053,6 +2053,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     }
 };
 
+na.c.onclick_btnCommentAdminUI = function (e) {
+
+};
+
 // ------------------------------------------------------------------
 // Persistent visited state (per logged-in user + current page)
 // ------------------------------------------------------------------

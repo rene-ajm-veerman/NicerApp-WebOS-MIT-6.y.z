@@ -1203,7 +1203,7 @@ class class_naComments {
                     'btnCommentAdminUI',
                     'vividButton_icon_50x50 vbExpandComment', '_50x50', 'vbExpandComment',
                     '',
-                    'na.c.onclick_btnECommentAdminUI(event);',
+                    'na.c.onclick_btnCommentAdminUI(event);',
                     '',
                     '',
 

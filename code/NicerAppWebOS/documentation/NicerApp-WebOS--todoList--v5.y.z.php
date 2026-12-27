@@ -27,9 +27,9 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 
     <li class="todoList"><div>(DONE) add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments, a list named 'Music', listing all of the youtube video names (and descriptions in a onhover popup). A click on any item in that list would bring the comment it's posted into, in to view.</div></li>
 
-     <li class="todoList"><div>add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments,<br/>a list named 'History', listing all of the previously visited comments during this page load, as poster's display name plus time passed since posting that comment, and an onhover popup that lists the complete HTML and CSS for that comment.</div></li>
+    <li class="todoList"><div>(DONE) add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments,<br/>a list named 'History', listing all of the previously visited comments during this page load, as poster's display name plus time passed since posting that comment, and an onhover popup that lists the complete HTML and CSS for that comment.</div></li>
 
-     <li class="todoList"><div>na.comments.onreload() should work based on comment ID to HTML (DOM) translations, not just painting over all that was previously in #siteComments (and thus #siteToolbarRight as well)</div></li>
+    <li class="todoList"><div>na.comments.onreload() should work based on comment ID to HTML (DOM) translations, not just painting over all that was previously in #siteComments (and thus #siteToolbarRight as well)</div></li>
 
 
     <li class="todoList"><div>(2026-2028/2029) Start on .../logic.databases/uDB-2.y.z, to be based on .../logic.databases/generalizedDatabasesAPI-1.0.0<br/>

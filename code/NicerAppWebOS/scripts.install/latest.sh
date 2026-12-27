@@ -2,7 +2,7 @@
 
 
 ROOT_PATH=/var/www/NicerAppWebOS-v6.y.z/
-VERSION=NicerAppWebOS-v6.3.2
+VERSION=NicerAppWebOS-v6.4.2
 
 cd ~/Downloads
 sudo apt update

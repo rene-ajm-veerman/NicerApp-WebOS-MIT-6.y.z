@@ -8,7 +8,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         author : 'Rene AJM Veerman and Grok.com',
         copyright : '(C) 2026 by Rene AJM Veerman, grok.com and claude.ai/chat',
         license : 'MIT',
-        version : '4.4.2'
+        version : '4.4.3'
     },
     settings : {
         initialized : false,
@@ -194,7 +194,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
                         const sc  = el.closest('.vividScrollpane');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
-                        sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
+                        setTimeout(function(sc,top){
+                                sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
+                        }, 2000, sc, top);
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
 
@@ -941,7 +943,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     onclick_datetime : function (event) {
-        debugger;
         event.preventDefault();
         event.stopPropagation();
 
@@ -1067,6 +1068,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 );
             },
             complete : function(a,b) {
+                na.c.onreload();
                 na.tinymce.resize(
                     $('#siteCommentsEditor .tinymce')[0],
                     $('#siteCommentsEditor')[0]
@@ -1086,7 +1088,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         data = {
             rec : JSON.stringify ({
                 parentID : lpid?lpid:'#', // '#' to prepare for the use of 3rd-party/jstree.
-                rootItemJSON : JSON.stringify({ url : document.location.href.replace(document.location.search,'') + document.location.search }),
+                rootItemJSON : JSON.stringify({ url : document.location.href.replace(/#.*$/,'').replace(document.location.search,'') + document.location.search }),
                 clientDatetime : dt.getTime(),
                 clientTZoffset : tz,
                 clientIP : na.site.globals.clientIP,
@@ -1227,7 +1229,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 id               : isEdit ? editorEl.editID : undefined,
                 parentID         : isEdit ? undefined : (editorEl.latestParentID || '#'),
                 rootItemJSON     : JSON.stringify({
-                    url : document.location.href.replace(document.location.search,'') + document.location.search
+                    url : document.location.href.replace(/#.*$/,'').replace(document.location.search,'') + document.location.search
                 }),
                 clientIP         : na.site.globals.clientIP,
                 clientUsername   : na.site.globals.clientUsername,
@@ -1327,7 +1329,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             id             : isEdit ? editorEl.editID : undefined,
             parentID       : isEdit ? undefined : (editorEl.latestParentID || '#'),
             rootItemJSON   : JSON.stringify({
-                url : document.location.href.replace(document.location.search,'') + document.location.search
+                url : document.location.href.replace(/#.*$/,'').replace(document.location.search,'') + document.location.search
             }),
             clientIP       : na.site.globals.clientIP,
             clientUsername : na.site.globals.clientUsername,
@@ -1533,6 +1535,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         if (!commentId) return;
 
         var pageUrl = document.location.href
+        .replace(/#.*$/,'')
         .replace(document.location.search, '')
         .replace(/\\\//g, '/')
         + document.location.search;
@@ -1800,6 +1803,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         na.c._catDlg.current = json.current || [];
                         na.c.updateCategoryButtonStates();
                         // refresh history list quickly
+                        na.c.onreload();
                         na.c.openCategoriesDialog({
                             currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
                             || dlg.$entry[0]
@@ -1839,6 +1843,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
                     if (json.ok) {
                         na.c._catDlg.current = json.current || [];
+                        na.c.onreload();
                         na.c.openCategoriesDialog({
                             currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
                             || dlg.$entry[0]

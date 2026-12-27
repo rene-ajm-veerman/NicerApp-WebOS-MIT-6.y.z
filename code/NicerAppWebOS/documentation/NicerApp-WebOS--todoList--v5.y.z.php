@@ -16,9 +16,20 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 <h2><a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.0.z" class="nomod noPushState" target="gh60z">6.0.z</a></h2>
 <ol class="todoList" style="width:50%; width:content-width;">
     <li class="todoList"><div>(DONE) Expand on desktop.js to let it be used to dynamically change the size of dialogs on the end-user's screen.</div></li>
-    <li class="todoList"><div>(DONE) Rewrite the news app : let most of the actual display code get written by grok.com, <li class="todoList"><div>and leverage my new comments system as well.</div></li>
 
-    <li class="todoList"><div>add more features to this #siteComments very soon; a 'poll' function per comment in this window, would be great. As is a '(dis)like with smiley' .vividDialogPopup somewhere on the screens</div></li>
+    <li class="todoList"><div>(DONE) Rewrite the news app : let most of the actual display code get written by grok.com,</div></li>
+
+    <li class="todoList"><div>fix all of the bugs on /me (the CMS content editor)</div></li>
+
+    <li class="todoList"><div>add a 'poll' function per comment in #siteComments.</div></li>
+
+    <li class="todoList"><div>add '(dis)like with smiley' per comment too.</div></li>
+
+    <li class="todoList"><div>add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments, a list named 'Music', listing all of the youtube video names (and descriptions in a onhover popup). A click on any item in that list would bring the comment it's posted into, in to view.</div></li>
+
+     <li class="todoList"><div>add a list much like 'Categories' to #siteToolbarRight on any page that displays #siteComments,<br/>a list named 'History', listing all of the previously visited comments during this page load, as poster's display name plus time passed since posting that comment, and an onhover popup that lists the complete HTML and CSS for that comment.</div></li>
+
+     <li class="todoList"><div>na.comments.onreload() should work based on comment ID to HTML (DOM) translations, not just painting over all that was previously in #siteComments (and thus #siteToolbarRight as well)</div></li>
 
 
     <li class="todoList"><div>(2026-2028/2029) Start on .../logic.databases/uDB-2.y.z, to be based on .../logic.databases/generalizedDatabasesAPI-1.0.0<br/>
@@ -68,8 +79,6 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
     <li class="todoList"><div>(2027) For bot traffic, output all comments (based on $_GET vars indicating a date time range) as part of the initial HTML delivery</div></li>
 
     <li class="todoList"><div>(2027-March-and-beyond) Expand on the taskbar features; let apps get loaded based on page specificity and theme to include specific apps which are possibly placed either in server-assigned spots on the screen or spots assigned (previously) by the end-user..</div></li>
-
-    <li class="todoList"><div>(2027-July-and-beyond) Write forum- and hashtag-features.</div></li>
 
     <li class="todoList"><div>(2027) Rewrite the help system and comments system.<r/>
         Write an in-app tutorial API for this WebOS.

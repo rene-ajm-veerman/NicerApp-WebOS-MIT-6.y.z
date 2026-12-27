@@ -25,6 +25,12 @@ na.site.globals.app = { "/docs" : { "page" : "productOverview" }};
     NicerApp WebOS is hardened against a lot of user input attacks and abuse of business logic attacks, but i cannot guarantee at the moment that i've blocked all the possible attack vectors. There are MANY of these.<br/>
     </p>
 
+    <p class="backdropped" style="color:lime; font-size:x-large;">
+    the full (C) and (R) rights to <em>future versions of</em> NicerApp WebOS are up for sale, starting at 49 million euros after tax.<br/>
+    those that want to employ me as a guy who mostly works from home but around 12 hours per day, are welcome to offer me a job, starting at 100K euro per year after tax.
+    </p>
+
+
 
     <div style="height:2000px">
     <div class="naFrontpage_headerText naFrontpage_headerText_intro" style="float:left">
@@ -36,7 +42,7 @@ na.site.globals.app = { "/docs" : { "page" : "productOverview" }};
     Project status : <span id="siteLastModified"></span>.
     </p>
     <p style="padding:8px;border-radius:5px;margin-block-start:0;margin-block-end:0;margin-inline-start:0;margin-inline-end:0;">
-    Opensourced as <a href="https://github.com/rene-ajm-veerman/nicerApp-WebOS-6.0.z" class="nomod noPushState" target="naGithub">v6.0.z on Github.com</a>,
+    Opensourced as <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-MIT-6.y.z.git" class="nomod noPushState" target="naGithub">v6.y.z on Github.com</a>,
 and available as <a href="https://nicer.app/downloads" class="nomod noPushState" target="naDownload">full package here</a>,<br/>
 </p>
 

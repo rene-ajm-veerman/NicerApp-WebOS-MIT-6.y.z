@@ -91,7 +91,7 @@ $(function () {
         if (!$tb.children('.vividDialogContent').length) return;
         clearInterval(wait);
         const $tabs = $('<div id="naTabs"><button type="button" class="sel">Comments</button><button type="button">Audio</button><button type="button">History</button></div>');
-        $tb.addClass('naTabbed').append($tabs, '<div id="naAudio"><div id="naAudioStatus"></div><div id="naAudioList"></div></div>',
+        $tb.addClass('naTabbed').append($tabs, '<div id="naAudio" class="vividScrollpane"><div id="naAudioStatus"></div><div id="naAudioList"></div></div>',
             '<div id="naHistory"><button type="button" id="naHistoryClear">Clear list</button><div id="naHistoryList"></div></div>');
         $('#naHistoryList').on('click', '.naComments_toolbarSubItem', function () {
             selected = this.getAttribute('data-comment-id');

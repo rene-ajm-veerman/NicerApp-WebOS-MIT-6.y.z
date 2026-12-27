@@ -344,8 +344,12 @@ class NicerAppWebOS {
                 //echo '<pre>t432:';var_dump ($un); var_dump ($_COOKIE); echo '</pre>'; exit;
                 try {
                     $this->dbs = new class_NicerAppWebOS_database_API ($un);
+                    echo '<h1>t22:'.$un.'</h1>';
+                    echo '<pre>'; var_dump ($this->dbs->findConnection('couchdb')->cdb->getSession()); echo '</pre>';
                 } catch (Throwable $e) {
                     $this->dbs = new class_NicerAppWebOS_database_API ('Guest');
+                    echo '<h1>t22:Guest</h1>';
+                    echo '<pre>'; var_dump ($this->dbs->findConnection('couchdb')->cdb->getSession()); echo '</pre>';
                 }
 
                 if (php_sapi_name() !== 'cli') {
@@ -871,7 +875,9 @@ class NicerAppWebOS {
         $fncn = $this->cn.'::getContent__data_by_users()';
         global $rootPath_na;
         global $naWebOS;
-        $db = $naWebOS->dbsAdmin->findConnection('couchdb');
+        $db = $naWebOS->dbs->findConnection('couchdb');
+
+        echo '<pre>'; var_dump ($db->cdb->getSession()); echo '</pre>'; exit;
         $cdb = $db->cdb;
         $debug = false;
 
@@ -918,8 +924,9 @@ class NicerAppWebOS {
                     throw $e;
                     return false;
                 } else {
-                    cdb_login ($db, $cdb, $this->domainFolderForDB.'___Guest', 'Guest');
-                    $db = $naWebOS->dbs->findConnection('couchdb');
+                    //cdb_login ($db, $cdb, $this->domainFolderForDB.'___Guest', 'Guest');
+                    echo '<pre>'; var_dump($e); echo '</pre>';
+                    $db = $naWebOS->dbsAdmin->findConnection('couchdb');
                     $cdb = $db->cdb;
                     $call = $cdb->find ($findCommand);
                 };

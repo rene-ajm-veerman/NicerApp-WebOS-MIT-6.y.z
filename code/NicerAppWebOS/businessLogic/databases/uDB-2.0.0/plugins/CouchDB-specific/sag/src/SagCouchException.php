@@ -26,6 +26,7 @@
  */
 class SagCouchException extends Exception {
   public function __construct($msg = "", $code = 0) {
-    parent::__construct("CouchDB Error: $msg", $code);
+    $bt = debug_backtrace();
+    parent::__construct("CouchDB Error: $msg ".json_encode($bt, JSON_PRETTY_PRINT), $code);
   }
 }

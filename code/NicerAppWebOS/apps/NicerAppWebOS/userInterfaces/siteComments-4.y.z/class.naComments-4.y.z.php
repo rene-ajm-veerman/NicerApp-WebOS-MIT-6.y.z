@@ -2,6 +2,16 @@
 // (C) 2026 rene.veerman.netherlands@gmail.com + grok.com + claude.ai/chat
 // License : https://opensource.org/license/mit
 
+/*
+ read -rsp 'Existing admin password: ' PW; ech*o
+ read -rsp 'Password for said_by___Justice: ' NEWPW; echo
+
+ jq -n --arg p "$NEWPW" '$p' \
+ | curl -sS -u "said_by___Rene__AJM__Veerman:$PW" -X PUT \
+ http://127.0.0.1:5984/_node/_local/_config/admins/said_by___Justice \
+ -H 'Content-Type: application/json' -d @-
+ */
+
 class class_naComments {
     public $cn = 'class_naComments';
     public $version = '4.4.3';
@@ -32,20 +42,28 @@ class class_naComments {
      * Check whether the current user belongs to the "Government Authorities" group
      * (or is a system admin).
      */
+
+
+
+
     public function userIsGovernmentAuthority(): bool
     {
         global $naUsername, $naWebOS;
+
+        //echo $naUsername; exit;
 
         if (empty($naUsername)) {
             return false;
         }
 
         try {
-            $db  = $naWebOS->dbs->findConnection('couchdb');
+            $db  = $naWebOS->dbsAdmin->findConnection('couchdb');
             $cdb = $db->cdb;
-            $cdb->setDatabase($db->dataSetName('users'), true); // pas aan als jouw users-db anders heet
+            $cdb->setDatabase('_users', false); // pas aan als jouw users-db anders heet
 
-            $call = $cdb->get($naUsername);
+            //echo 'org.couchdb.user:'.na_couchdbUsername_from_plainUsername($naUsername); exit;
+            $call = $cdb->get('org.couchdb.user:'.na_couchdbUsername_from_plainUsername($naUsername));
+            //echo '<pre>t331:'; var_dump($call); echo '</pre>'; exit;
             $user = $call->body ?? null;
 
             if (!$user) {
@@ -58,13 +76,9 @@ class class_naComments {
             }
 
             $allowed = [
-                'Government Authorities',
-                'Justitie',
-                'OM',
-                'Politie',
-                'admin',
-                'system'
+                $naWebOS->domainForDB.'___Government__Authorities'
             ];
+            //echo '<pre>t332:'; var_dump($allowed); echo '</pre>'; exit;
 
             foreach ($groups as $g) {
                 if (in_array($g, $allowed, true)) {
@@ -75,6 +89,7 @@ class class_naComments {
             return false;
 
         } catch (Exception $e) {
+            echo '<pre>'; var_dump ($e); echo '</pre>';
             return false;
         }
     }
@@ -301,7 +316,7 @@ class class_naComments {
             $doc->hidden = !$currentlyHidden;
 
             // Als de auteur de post weer zichtbaar maakt → authority-velden opschonen
-            if (!$doc->hidden && $isOwner) {
+            if (!$doc->hidden && ($isOwner || $isAuthority)) {
                 $doc->hiddenBy             = null;
                 $doc->hiddenAt             = null;
                 $doc->hiddenAtStr          = null;
@@ -1196,7 +1211,7 @@ class class_naComments {
                 'btnPlus_shaded.png',
                 '', '', '', ''
             ).PHP_EOL;
-            //if ($t->userIsGovernmentAuthority())
+            if ($t->userIsGovernmentAuthority())
                 $html .= $naWebOS->html_vividButton(
                     1001, 'float:left',
 
@@ -1207,7 +1222,7 @@ class class_naComments {
                     '',
                     '',
 
-                    1001, 'Expand comment',
+                    1001, 'Government authority tools',
                     'btnCssVividButton_outerBorder.png',
                     'btnCssVividButton.png',
                     'btnCssVividButton.red1b.png',

@@ -2054,7 +2054,141 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 };
 
 na.c.onclick_btnCommentAdminUI = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
 
+    const $entry = $(e.target).closest('.naComment_entry');
+    const id = $entry.find('.naComment_id').first().text().trim();
+    if (!id) return;
+
+    const base = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/';
+    const pageUrl = location.href.replace(/#.*$/, '').replace(location.search, '') + location.search;
+    const esc = na.c.escapeHtml;
+
+    const btn = (act, label, bg) => '<button type="button" data-act="' + act + '" style="background:' + (bg || '#2980b9')
+        + ';color:#fff;border:0;border-radius:8px;padding:7px 12px;margin:4px 6px 4px 0;cursor:pointer;font-weight:600">' + label + '</button>';
+    const section = (title, body, open) => '<details' + (open ? ' open' : '') + ' style="margin-bottom:10px;border:1px solid #445;border-radius:10px;padding:10px">'
+        + '<summary style="cursor:pointer;font-weight:700">' + title + '</summary><div style="margin-top:10px">' + body + '</div></details>';
+    const field = 'style="width:100%;box-sizing:border-box;padding:7px;margin:3px 0 8px;border-radius:8px;border:1px solid #445;background:#0f0f1a;color:#eee"';
+
+    $('#naAdminDialog').remove();
+    const $dlg = $(
+        '<div id="naAdminDialog" class="vividDialogPopup" style="position:fixed;inset:0;z-index:1000002;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box">'
+        + '<div class="vividDialogContent vividScrollpane" style="background:#1a1a2e;color:#eee;width:min(640px,96vw);max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Government authority tools</b>' + btn('close', 'Close', '#c0392b') + '</div>'
+        + '<div style="opacity:.7;margin-bottom:8px">Comment <code>' + esc(id) + '</code></div>'
+        + '<div class="naAdmMsg" role="status" style="min-height:1.4em;margin-bottom:8px"></div>'
+        + section('Visibility',
+            '<label>Reason (shown to the author)<textarea name="reason" rows="2" ' + field + '></textarea></label>'
+            + '<label>Internal note (authorities only)<textarea name="note" rows="2" ' + field + '></textarea></label>'
+            + '<label><input type="checkbox" name="canUnhide"> Author may unhide</label><br>'
+            + btn('authorityHide', 'Hide by authority', '#c0392b') + btn('toggleHidden', 'Toggle hidden', '#7f8c8d'), true)
+        + section('Categories',
+            '<label><input type="checkbox" name="thisUrl" checked> Only categories of this page</label>'
+            + '<select name="category" ' + field + '></select>'
+            + btn('addCat', 'Add comment') + btn('removeCat', 'Remove comment') + btn('hideCat', 'Hide / show category', '#7f8c8d')
+            + '<input name="newCat" placeholder="New category name" ' + field + '>' + btn('createCat', 'Create category', '#27ae60'))
+        + section('Audit history of this comment',
+            btn('history', 'Load history') + btn('exportJson', 'Export JSON', '#27ae60') + btn('exportCsv', 'Export CSV', '#27ae60')
+            + '<div class="naAdmHistory"></div>')
+        + section('Bulk audit export (all comments)',
+            '<label>From<input type="datetime-local" name="from" ' + field + '></label>'
+            + '<label>To<input type="datetime-local" name="to" ' + field + '></label>'
+            + '<label>Type<select name="type" ' + field + '><option value="all">All</option><option value="content-edit-point">Content</option><option value="meta-edit-point">Meta</option></select></label>'
+            + '<label>Action<select name="action" ' + field + '><option value="">Any</option><option>create</option><option>edit</option><option>hide</option><option>unhide</option><option>delete</option><option>authority-hide</option><option>view</option><option>export</option></select></label>'
+            + '<label>Max records (up to 5000)<input type="number" name="limit" value="1000" min="1" max="5000" ' + field + '></label>'
+            + btn('bulkJson', 'Export JSON', '#27ae60') + btn('bulkCsv', 'Export CSV', '#27ae60'))
+        + '</div></div>'
+    ).appendTo('body');
+
+    const val = name => $dlg.find('[name="' + name + '"]').val().trim();
+    const say = (text, bad) => $dlg.find('.naAdmMsg').text(text).css('color', bad ? '#f88' : '#8f8');
+
+    // every endpoint answers with JSON; errors arrive as .error or .errorHTML
+    const call = function (file, data, done) {
+        say('Working…');
+        $.ajax({ type : 'POST', url : base + file, data : data }).done(function (raw) {
+            let res;
+            try { res = typeof raw === 'string' ? JSON.parse(raw) : raw; }
+            catch (err) { return say('Unexpected server response', true); }
+            if (!res.ok) return say(res.error || res.errorHTML || 'Request failed', true);
+            say('Done');
+            done(res);
+        }).fail((xhr, ts, err) => say('Network error: ' + err, true));
+    };
+
+    const loadCategories = function () {
+        call('ajax_listCategories.php', { url : pageUrl, commentId : id, onlyThisUrl : $dlg.find('[name="thisUrl"]').prop('checked') ? '1' : '0' }, function (res) {
+            const current = res.current || [];
+            const keep = val('category') || '';
+            const $sel = $dlg.find('[name="category"]').empty();
+            (res.categories || []).forEach(c => $sel.append($('<option>').val(c._id).text(
+                c.name + (c.hidden ? ' [hidden]' : '') + (current.includes(c._id) ? ' ● currently in' : ''))));
+            if ($sel.find('option').filter((i, o) => o.value === keep).length) $sel.val(keep);
+            say('');
+        });
+    };
+
+    const changeCategory = function (file, withComment) {
+        const categoryId = $dlg.find('[name="category"]').val();
+        if (!categoryId) return say('Select a category first', true);
+        call(file, withComment ? { commentId : id, categoryId : categoryId } : { categoryId : categoryId }, function () {
+            loadCategories();
+            na.comments.onreload();
+        });
+    };
+
+    const bulk = function (format) {
+        const ts = name => val(name) ? Math.floor(new Date(val(name)).getTime() / 1000) : '';
+        const q = { format : format, type : val('type'), limit : val('limit'), from : ts('from') || 1 };
+        if (ts('to')) q.to = ts('to');
+        if (val('action')) q.action = val('action');
+        window.open(base + 'ajax_exportHistory.php?' + $.param(q), '_blank');
+    };
+
+    const actions = {
+        close : () => $dlg.remove(),
+        authorityHide : function () {
+            if (!val('reason')) return say('A reason is required', true);
+            call('ajax_authorityHide.php', {
+                id : id, reason : val('reason'), internalNote : val('note'),
+                authorCanUnhide : $dlg.find('[name="canUnhide"]').prop('checked') ? 1 : 0
+            }, () => na.comments.onreload());
+        },
+        toggleHidden : () => call('ajax_toggleHiddenComment.php', { id : id }, function (res) {
+            say(res.hidden ? 'Comment is now hidden' : 'Comment is now visible');
+            na.comments.onreload();
+        }),
+        addCat : () => changeCategory('ajax_addCommentToCategory.php', true),
+        removeCat : () => changeCategory('ajax_removeCommentFromCategory.php', true),
+        hideCat : () => changeCategory('ajax_toggleCategoryHidden.php', false),
+        createCat : function () {
+            if (!val('newCat')) return say('Enter a category name', true);
+            call('ajax_createCategory.php', { url : pageUrl, name : val('newCat') }, function () {
+                $dlg.find('[name="newCat"]').val('');
+                loadCategories();
+            });
+        },
+        history : () => call('ajax_getHistory.php', { id : id }, function (res) {
+            // snapshots are shown as escaped text, so stored HTML can't run in an authority's session
+            $dlg.find('.naAdmHistory').html((res.history || []).map(h =>
+                '<div style="border:1px solid #3498db;border-radius:8px;padding:8px;margin-top:8px">'
+                + '<b>' + esc(h.action) + '</b> · ' + esc(h.historyDatetimeStr) + '<br>'
+                + esc(h.historyBy || 'unknown') + ' · IP ' + esc(h.historyIP || '—')
+                + '<pre style="white-space:pre-wrap;max-height:160px;overflow:auto">'
+                + esc(h.snapshot && h.snapshot.msgHTML ? h.snapshot.msgHTML : JSON.stringify(h.meta || {}, null, 2))
+                + '</pre></div>'
+            ).join('') || '<p>No history records yet.</p>');
+        }),
+        exportJson : () => na.c.exportHistory(id, 'json'),
+        exportCsv : () => na.c.exportHistory(id, 'csv'),
+        bulkJson : () => bulk('json'),
+        bulkCsv : () => bulk('csv')
+    };
+
+    $dlg.on('click', '[data-act]', function () { actions[this.dataset.act](); });
+    $dlg.on('change', '[name="thisUrl"]', loadCategories);
+    loadCategories();
 };
 
 // ------------------------------------------------------------------

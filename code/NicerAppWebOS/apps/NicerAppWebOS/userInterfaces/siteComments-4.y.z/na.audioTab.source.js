@@ -44,7 +44,7 @@ $(function () {
     #siteToolbarRight.naTabbed > .vividDialogContent { margin-top:36px; height:calc(100% - 36px) !important; }
     #siteToolbarRight.naAudioOn > .vividDialogContent, #siteToolbarRight.naHistoryOn > .vividDialogContent { visibility:hidden; }
     #siteToolbarRight.naAudioOn > #naAudio, #siteToolbarRight.naHistoryOn > #naHistory { display:block; }
-    #naHistoryClear { cursor:pointer; margin-bottom:8px; }
+    #naHistoryClear { cursor:pointer; margin-bottom:8px; background:rgba(0,100,0,0.5);color:white; padding:10px;border-radius:10px;}
     #naHistoryList .naComments_toolbarSubItem { cursor:pointer; margin:10px; border-radius:10px; background:rgba(30,60,100,.55); }
     #naHistoryList .naComments_toolbarSubItem.sel { background:rgba(50,100,160,.75); }
     #naHistoryList .sel span { color:lime; }

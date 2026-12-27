@@ -27,7 +27,7 @@ $(function () {
 
     function renderHistory () {
         const $list = $('#naHistoryList').empty();
-        [...visited].reverse().forEach(function ([id, v]) {
+        [...visited].forEach(function ([id, v]) {
             $('<div class="naComments_toolbarSubItem">').attr('data-comment-id', id).toggleClass('sel', id === selected).append(
                 $('<span class="naComments_subPoster">').text(v.name),
                 $('<span class="naComments_subAgo">').html(na.c.relativeTimeAgo(v.ts))
@@ -44,7 +44,7 @@ $(function () {
     #siteToolbarRight.naTabbed > .vividDialogContent { margin-top:36px; height:calc(100% - 36px) !important; }
     #siteToolbarRight.naAudioOn > .vividDialogContent, #siteToolbarRight.naHistoryOn > .vividDialogContent { visibility:hidden; }
     #siteToolbarRight.naAudioOn > #naAudio, #siteToolbarRight.naHistoryOn > #naHistory { display:block; }
-    #naHistoryClear { cursor:pointer; margin-bottom:8px; background:rgba(0,100,0,0.5);color:white; padding:10px;border-radius:10px;}
+    #naHistoryClear { cursor:pointer; margin-bottom:8px; }
     #naHistoryList .naComments_toolbarSubItem { cursor:pointer; margin:10px; border-radius:10px; background:rgba(30,60,100,.55); }
     #naHistoryList .naComments_toolbarSubItem.sel { background:rgba(50,100,160,.75); }
     #naHistoryList .sel span { color:lime; }

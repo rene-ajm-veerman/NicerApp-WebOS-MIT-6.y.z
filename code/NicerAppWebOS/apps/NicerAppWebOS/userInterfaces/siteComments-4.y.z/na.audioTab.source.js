@@ -80,7 +80,8 @@ $(function () {
             render(res.videos || []);
             if (res.remaining > 0) return sync();
             $('#naAudioStatus').text($('.naVideo').length ? '' : 'No videos found.');
-        }).fail(function () {
+        }).fail(function (e) {
+            debugger;
             busy = false;
             $('#naAudioStatus').text('Could not load videos. Click the Audio tab to retry.');
         });

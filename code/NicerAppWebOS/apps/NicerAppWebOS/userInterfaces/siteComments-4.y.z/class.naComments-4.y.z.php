@@ -3,7 +3,7 @@
 // License : https://opensource.org/license/mit
 
 /*
- read -rsp 'Existing admin password: ' PW; ech*o
+ read -rsp 'Existing admin password: ' PW; echo
  read -rsp 'Password for said_by___Justice: ' NEWPW; echo
 
  jq -n --arg p "$NEWPW" '$p' \
@@ -89,7 +89,7 @@ class class_naComments {
             return false;
 
         } catch (Exception $e) {
-            echo '<pre>'; var_dump ($e); echo '</pre>';
+            //echo '<pre>t321:'; var_dump ($e); echo '</pre>';
             return false;
         }
     }
@@ -941,12 +941,12 @@ class class_naComments {
     public function transformResults_findCommand ($call) {
         $fncn = $this->cn.'::transformResults_findCommand()';
         if (!is_object($call)) {
-            echo '<pre>'; var_dump($call); echo '</pre>';
+            echo '<pre>t300:'; var_dump($call); echo '</pre>';
             trigger_error ($fncn.' : invalid $call');
             exit();
         }
         if (!property_exists($call,'body')) {
-            echo '<pre>'; var_dump($call); echo '</pre>';
+            echo '<pre>t301:'; var_dump($call); echo '</pre>';
             trigger_error ($fncn.' : invalid $call->body');
             exit();
         }

@@ -71,15 +71,14 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
             echo '<pre style="color:navy;background:white;margin:10px;padding:10px;border-radius:10px;">t1977:'; var_dump ($cRec);  var_dump ($username); /*var_dump (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS));*/ echo '</pre>';
         }
         try {
-            //echo '<pre style="color:brown;">'; var_dump ($cRec['username']); echo '</pre>';
+            //echo '<pre style="color:brown;">t710: '; var_dump ($cRec); var_dump (debug_backtrace()); echo '</pre>';
             if (is_array($cRec) && is_string($cRec['username']) && $cRec['username']!=='') {
-                if ($cRec['username']=='admin') {
-                    //echo '<h2 style="color:green;">Logging in as "admin"</h2>'; //exit;
+                if ($cRec['username']=='Administrator') {
+                    //echo '<h2 style="color:green;">Logging in as "Administrator"</h2>'; //exit;
                     $naLoginResult = cdb_login ($this, $this->cdb, $cRec, $cRec['username'], $cRec['password']);
                 } else {
-                    //$dbg = [ $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password'] ];
-                    //echo '<div style="color:yellow;background:navy">'.json_encode($dbg,JSON_PRETTY_PRINT).'</div>';
-                    $naLoginResult = cdb_login ($this, $this->cdb, $cRec, $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password']);
+                    //$dbg = [ $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password'] ]; echo '<div style="color:yellow;background:navy">'.json_encode($dbg,JSON_PRETTY_PRINT).'</div>';
+                    $naLoginResult = cdb_login ($this, $this->cdb, null, null);
                 }
             } else{
                 echo '<h1>FALLBACK2</h1>';
@@ -113,7 +112,9 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                 }
             }
         } catch (Exception $e) {
-            echo '<h1 style="color:red">t661:'.$e->getMessage().'</h1>';
+            // echo '<h1 style="color:red">t661:'.$e->getMessage().'</h1>';
+            // echo '<pre>'; var_dump($cRec); echo '</pre>';
+            // echo '<pre>'; var_dump($e->getTrace()); echo '</pre>';
 
 
             try {
@@ -373,6 +374,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
     public function translate_plainUserName_to_couchdbUserName ($un) {
         global $naWebOS;
         $dn = $this->dataSetName_domainName($naWebOS->domainFolder);
+        //echo $dn; exit;
         $un = str_replace($dn.'___', '', $un);
         return $dn.'___'.str_replace(' ','__',str_replace('.', '_', $un));
     }

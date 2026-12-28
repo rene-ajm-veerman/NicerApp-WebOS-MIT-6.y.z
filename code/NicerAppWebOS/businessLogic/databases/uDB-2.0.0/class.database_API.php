@@ -7,7 +7,7 @@ require_once (__DIR__.'/functions.php');
 class class_NicerAppWebOS_database_API {
 
     public $cn = 'class_NicerAppWebOS_database_API';
-    public $settings = [ "dbsConfi  gFile" => "/dbsConfigFile.json", "exampleConfigFile" => "/exampleConfigFile.json" ];
+    public $settings = [ "dbsConfigFile" => "/dbsConfigFile.json", "exampleConfigFile" => "/exampleConfigFile.json" ];
     public $connections = [];
 
     public function __construct( $username='Guest', $dbsConfigFile=null ) {
@@ -20,6 +20,9 @@ class class_NicerAppWebOS_database_API {
         global $myPath_BLdbs;
         global $naWebOS;
         global $naDebugStartup;
+        //$naDebugStartup = true;
+
+
         $ret = [];
         if ($naDebugStartup) { echo '<h2 style="color:skyblue;background:navy">'.na_plainUsername_from_couchdbUsername($username).'</h2>'; };
         try {

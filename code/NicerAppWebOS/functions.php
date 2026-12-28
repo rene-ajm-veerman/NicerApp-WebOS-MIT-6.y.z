@@ -876,9 +876,10 @@ function cdb_login($db, $cdb, $cRec, $username) {
 
     $done = false;
     global $naDebugStartup;
-    //$naDebugStartup = true;
+   // $naDebugStartup = true;
+
     if ($naDebugStartup) {
-        echo '<pre style="font-weight:bold;color:yellow;background:navy;">'; var_dump ($username); var_dump($cRec); debug_print_backtrace(); echo '</pre>';
+        echo '<pre style="font-weight:bold;color:yellow;background:navy;">'; var_dump ($username); var_dump($cRec); var_dump ($_COOKIE); debug_print_backtrace(); echo '</pre>';
     }
 
     //echo '<pre>t467:';var_dump($_COOKIE);echo '</pre>'; //exit;
@@ -897,7 +898,7 @@ function cdb_login($db, $cdb, $cRec, $username) {
             echo $fncn.' : could not login by cookie, $e->getMessage()='.$e->getMessage();
             try {
                 echo '<h1>Could not login by cookie; '.$e->getMessage().'</h1>';
-                echo '<pre>';var_dump($cRec);die();
+                echo '<pre>';var_dump($cRec);echo '</pre>';
                 $cdb->login ($db->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
                 $cdb_session = $cdb->getSession();
                 //echo '<pre>';var_dump($cdb_session);die();
@@ -916,7 +917,7 @@ function cdb_login($db, $cdb, $cRec, $username) {
 
         }
 
-        /*
+
         try {
             $cdb_session = $cdb->getSession();
             //var_dump($cdb_session);
@@ -962,8 +963,8 @@ function cdb_login($db, $cdb, $cRec, $username) {
                 && !is_null($cdb_session->body->userCtx->name)
             ) {
                 $done = true;
-            // }
-        }*/
+            }
+        }
     } elseif (
         !$done
         && is_array($_COOKIE)

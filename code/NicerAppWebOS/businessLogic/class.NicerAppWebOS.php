@@ -133,6 +133,7 @@ class NicerAppWebOS {
         }
         $this->domainFolderForDB = $dfd;
         //echo 't34:'; var_dump ($this->domainFolderForDB); echo PHP_EOL;
+        $this->initializeDatabases();
 
 
         $fnOwnerInfo = $this->domainPath.'/domainConfig/company.owner.json';
@@ -176,6 +177,7 @@ class NicerAppWebOS {
             $this->path.'/NicerAppWebOS/apps/'
             .str_replace($this->domainFolder, $mfc, $midsFile);
         $this->viewsMID = $mfc;
+
     }
 
     public function getSite() {
@@ -275,6 +277,7 @@ class NicerAppWebOS {
             // $this->dbAdmin = new class_NicerAppWebOS_database_API_couchdb_3_2 (clone $this, true);
             $this->dbsAdmin = new class_NicerAppWebOS_database_API ($this->domainFolderForDB.'___Administrator');
             //echo 't842:'; var_dump ($this->dbsAdmin->connections);
+
             try {
                 // $this->dbsAdmin = new class_NicerAppWebOS_database_API ($this->domainFolderForDB.'___Administrator');
 
@@ -344,12 +347,9 @@ class NicerAppWebOS {
                 //echo '<pre>t432:';var_dump ($un); var_dump ($_COOKIE); echo '</pre>'; exit;
                 try {
                     $this->dbs = new class_NicerAppWebOS_database_API ($un);
-                    echo '<h1>t22:'.$un.'</h1>';
-                    echo '<pre>'; var_dump ($this->dbs->findConnection('couchdb')->cdb->getSession()); echo '</pre>';
                 } catch (Throwable $e) {
+                    error_log($fncn.' : login as '.$un.' failed, using Guest : '.$e->getMessage());
                     $this->dbs = new class_NicerAppWebOS_database_API ('Guest');
-                    echo '<h1>t22:Guest</h1>';
-                    echo '<pre>'; var_dump ($this->dbs->findConnection('couchdb')->cdb->getSession()); echo '</pre>';
                 }
 
                 if (php_sapi_name() !== 'cli') {
@@ -875,9 +875,9 @@ class NicerAppWebOS {
         $fncn = $this->cn.'::getContent__data_by_users()';
         global $rootPath_na;
         global $naWebOS;
-        $db = $naWebOS->dbs->findConnection('couchdb');
+        $db = $naWebOS->dbsAdmin->findConnection('couchdb');
 
-        echo '<pre>'; var_dump ($db->cdb->getSession()); echo '</pre>'; exit;
+        //echo '<pre>t299:'; var_dump ($db->cdb->getSession()); echo '</pre>';
         $cdb = $db->cdb;
         $debug = false;
 
@@ -925,6 +925,7 @@ class NicerAppWebOS {
                     return false;
                 } else {
                     //cdb_login ($db, $cdb, $this->domainFolderForDB.'___Guest', 'Guest');
+                    echo '<h1>'.$dataSetName.'</h1>';
                     echo '<pre>'; var_dump($e); echo '</pre>';
                     $db = $naWebOS->dbsAdmin->findConnection('couchdb');
                     $cdb = $db->cdb;
@@ -2112,7 +2113,7 @@ class NicerAppWebOS {
                     && array_key_exists('appFolder',$this->view[$k])
                 ) unset ($this->view[$k]['appFolder']);
             }
-           // echo '<   pre>'; var_dump ($this->view); exit();
+           // echo '<pre>'; var_dump ($this->view); exit();
             $url = '/view/'.encode_base64_url(json_encode($this->view));
 
             //if ($viewFolder=='/') $url = '/';

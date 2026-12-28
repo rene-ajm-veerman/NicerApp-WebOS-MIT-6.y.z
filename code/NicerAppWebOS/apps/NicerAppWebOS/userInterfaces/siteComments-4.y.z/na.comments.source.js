@@ -208,7 +208,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.c.refreshToolbar();
                     na.c.startPolling();
                     // wait for the initial scroll animation before adding older comments
-                    setTimeout(() => na.c.backfill(gen), 1200);
+                    setTimeout(() => na.c.backfill(gen), 2000);
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -678,7 +678,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
         var $content = $('#siteToolbarRight .vividDialogContent').first();
         if ($content.length) {
-            $content.html(html);
+            if ($content.html().length < 20) $content.html(html);
         } else {
             $tb.html(html);
         }

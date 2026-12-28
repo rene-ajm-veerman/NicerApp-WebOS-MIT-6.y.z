@@ -32,6 +32,8 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
         $this->cms = $naWebOS;
         //$db = $naWebOS->dbs->findConnection('couchdb');
 
+        if (!is_array($cRec)) $cRec = [];
+
         $an = $this->translate_plainGroupName_to_couchdbGroupName('Administrators');
         $gn = $this->translate_plainGroupName_to_couchdbGroupName('Guests');
 
@@ -108,7 +110,10 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                     //     'password' => 'Guest'
                     // ]);
                     try {
-                        $naLoginResult = $cdb->login ($db->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest', Sag::$AUTH_COOKIE);
+                        //$naLoginResult = $cdb->login ($db->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest', Sag::$AUTH_COOKIE);
+                        $cRec['username'] = 'Guest';
+                        $cRec['password'] = 'Guest';
+                        $naLoginResult = cdb_login ($this, $this->cdb, $cRec);
                         $this->mode = 5;
                         $call = $cdba->cdb->find($findCommand);
                     } catch (Throwable $e) {
@@ -116,7 +121,10 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                         return false;
                     }
                 } else {
-                    $naLoginResult = cdb_login ($this, $this->cdb, $this->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
+                    //$naLoginResult = cdb_login ($this, $this->cdb, $this->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
+                    $cRec['username'] = 'Guest';
+                    $cRec['password'] = 'Guest';
+                    $naLoginResult = cdb_login ($this, $this->cdb, $cRec);
                     $this->mode = 6;
                 }
             }
@@ -127,7 +135,11 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
 
 
             try {
-                $naLoginResult = cdb_login ($this, $this->cdb, ['username'=>na_couchdbUserName_from_plainUserName('Guest'), 'password'=>'Guest'], 'Guest');
+                //$naLoginResult = cdb_login ($this, $this->cdb, ['username'=>na_couchdbUserName_from_plainUserName('Guest'), 'password'=>'Guest'], 'Guest');
+                $cRec['username'] = 'Guest';
+                $cRec['password'] = 'Guest';
+                $naLoginResult = cdb_login ($this, $this->cdb, $cRec);
+
                 $this->mode = 7;
             } catch (Exception $e) {
                 echo '<h1 style="color:purple">t662:'.$e->getMessage().'</h1>';

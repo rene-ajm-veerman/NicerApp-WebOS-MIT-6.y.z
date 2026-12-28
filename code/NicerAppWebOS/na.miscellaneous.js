@@ -38,6 +38,27 @@ na.m = {
 		}
     },
 
+    loginInfo (format, el) {
+        if (format=='html') {
+            var
+            url = '/NicerAppWebOS/businessLogic/ajax/getLoginInfo.php',
+            data = {},
+            ajaxCommand = {
+                type : 'GET',
+                url : url,
+                data : data,
+                success : function (data, ts, xhr) {
+                    $(el).html(data);
+                },
+                error : function (xhr, textStatus, errorThrown) {
+                    alert (errorThrown);
+                    debugger;
+                }
+            };
+            $.ajax(ajaxCommand);
+        }
+    },
+
     basename(path, suffix = '') {
         // Remove trailing slashes, then take the last segment
         const base = path.replace(/\/+$/, '').split(/[\\/]/).pop() || '';

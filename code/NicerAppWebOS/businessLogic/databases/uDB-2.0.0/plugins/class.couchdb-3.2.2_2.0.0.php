@@ -19,6 +19,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
     public $connectionSettings = null;
     public $admin = false;
     public $isAdmin = false;
+    public $mode = '-mode-';
     
     public $username=null;
     public $roles=null;
@@ -76,18 +77,24 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                 if ($cRec['username']=='Administrator') {
                     //echo '<h2 style="color:green;">Logging in as "Administrator"</h2>'; //exit;
                     $naLoginResult = cdb_login ($this, $this->cdb, $cRec, $cRec['username'], $cRec['password']);
+                    $this->mode = 1;
                 } else {
                     //$dbg = [ $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password'] ]; echo '<div style="color:yellow;background:navy">'.json_encode($dbg,JSON_PRETTY_PRINT).'</div>';
                     $naLoginResult = cdb_login ($this, $this->cdb, null, null);
+                    $this->mode = $naLoginResult;
                 }
             } else{
                 echo '<h1>FALLBACK2</h1>';
                 $naLoginResult = cdb_login ($this, $this->cdb, null, null);
+                $this->mode = 3;
             }
             if ($naLoginResult === false) {
-                //echo '<h1>ERROR LOGGING IN AS '.(is_array($cRec)?$cRec['username']:'Guest').'</h1>'; var_dump(is_object($naWebOS->dbsAdmin));
-                if (!is_object($naWebOS->dbsAdmin) && is_array($cRec) && $cRec['username']=='Administrator') { //CHECKED!
-                    $naLoginResult = cdb_login ($this, $this->cdb, $this->translate_plainUserName_to_couchdbUserName('Administrator'), $cRec['password']);
+
+                if (!is_object($naWebOS->dbsAdmin) && is_array($cRec) && $cRec['username']==na_couchdbUserName_from_plainUserName('Administrator')) { //CHECKED!
+                    //echo '<h1>ERROR LOGGING IN AS '.(is_array($cRec)?$cRec['username']:'Guest').'</h1><pre>'; var_dump([$naWebOS->dbsAdmin,$cRec]); echo '</pre>';
+                    $naLoginResult = cdb_login ($this, $this->cdb, $cRec);
+                    //echo '<pre style="color:blue;">'; var_dump($naLoginResult); echo '</pre>';
+                    $this->mode = 4;
                 } elseif (is_object($naWebOS->dbsAdmin)) {
                     $cdba = $naWebOS->dbsAdmin->findConnection('couchdb');
                     //echo '<pre style="color:navy;background:white;margin:10px;padding:10px;border-radius:10px;">t1978:'; var_dump($cdba); echo '</pre>';
@@ -102,6 +109,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                     // ]);
                     try {
                         $naLoginResult = $cdb->login ($db->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest', Sag::$AUTH_COOKIE);
+                        $this->mode = 5;
                         $call = $cdba->cdb->find($findCommand);
                     } catch (Throwable $e) {
                         //echo '<pre>.../NicerAppWebOS/functions.php::cdb_login() : Could not create account "Guest"</pre>';
@@ -109,6 +117,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
                     }
                 } else {
                     $naLoginResult = cdb_login ($this, $this->cdb, $this->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
+                    $this->mode = 6;
                 }
             }
         } catch (Exception $e) {
@@ -119,6 +128,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
 
             try {
                 $naLoginResult = cdb_login ($this, $this->cdb, ['username'=>na_couchdbUserName_from_plainUserName('Guest'), 'password'=>'Guest'], 'Guest');
+                $this->mode = 7;
             } catch (Exception $e) {
                 echo '<h1 style="color:purple">t662:'.$e->getMessage().'</h1>';
             }

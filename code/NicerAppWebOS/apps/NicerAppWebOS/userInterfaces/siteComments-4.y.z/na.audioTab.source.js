@@ -55,6 +55,7 @@ $(function () {
 
     function render (videos) {
         const $list = $('#naAudioList');
+
         videos.forEach(function (v) {
             if (document.getElementById('naVideo_' + v._id)) return;
             const $v = $('<div class="naVideo">').attr('id', 'naVideo_' + v._id);
@@ -67,6 +68,8 @@ $(function () {
             if (v.description) $v.append($('<details>').append($('<summary>').text('Description'), $('<p>').text(v.description)));
             $list.append($v);
         });
+
+        //na.m.loginInfo('html',$list);
     }
 
     function sync () {

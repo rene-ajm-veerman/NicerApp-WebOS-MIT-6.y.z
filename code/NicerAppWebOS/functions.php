@@ -869,22 +869,26 @@ function translate_couchdbGroupName_to_plainGroupName ($gn) {
 }
 
 
-function cdb_login($db, $cdb, $cRec, $username) {
-    //echo '$_COOKIE=<pre>';var_dump($_COOKIE);echo '</PRE>';
+function cdb_login($db, $cdb, $cRec) {
+    //echo 't564=<pre style="color:green">';var_dump ($cRec); var_dump($password);echo '</PRE>';
     $fncn = '.../NicerAppWebOS/functions.php::cdb_login()';
     global $naWebOS;
 
     $done = false;
     global $naDebugStartup;
-   // $naDebugStartup = true;
+    //$naDebugStartup = true;
 
     if ($naDebugStartup) {
         echo '<pre style="font-weight:bold;color:yellow;background:navy;">'; var_dump ($username); var_dump($cRec); var_dump ($_COOKIE); debug_print_backtrace(); echo '</pre>';
     }
 
+    if (is_array($cRec)) $username = $cRec['username']; else $username = 'Guest';
+    if (is_array($cRec)) $password = $cRec['password']; else $password = 'Guest';
+
     //echo '<pre>t467:';var_dump($_COOKIE);echo '</pre>'; //exit;
     if (
         !$done
+        && $username!==na_couchdbUsername_from_plainUsername('Administrator')
         && is_array($_COOKIE)
         && array_key_exists('cdb_authSession_cookie',$_COOKIE)
         && is_string($_COOKIE['cdb_authSession_cookie'])
@@ -893,12 +897,12 @@ function cdb_login($db, $cdb, $cRec, $username) {
         try {
             //echo 'Logging in by cookie '.$_COOKIE['cdb_authSession_cookie'];
             $r = $cdb->loginByCookie ($_COOKIE['cdb_authSession_cookie']);
-            $done = true;
+            //$done = true;
         } catch (Throwable $e) {
-            echo $fncn.' : could not login by cookie, $e->getMessage()='.$e->getMessage();
+            //echo $fncn.' : could not login by cookie, $e->getMessage()='.$e->getMessage();
             try {
-                echo '<h1>Could not login by cookie; '.$e->getMessage().'</h1>';
-                echo '<pre>';var_dump($cRec);echo '</pre>';
+                //echo '<h1>Could not login by cookie; '.$e->getMessage().'</h1>';
+                //echo '<pre>';var_dump($cRec);echo '</pre>';
                 $cdb->login ($db->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
                 $cdb_session = $cdb->getSession();
                 //echo '<pre>';var_dump($cdb_session);die();

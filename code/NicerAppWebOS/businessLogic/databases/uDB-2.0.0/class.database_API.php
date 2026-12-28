@@ -9,6 +9,7 @@ class class_NicerAppWebOS_database_API {
     public $cn = 'class_NicerAppWebOS_database_API';
     public $settings = [ "dbsConfigFile" => "/dbsConfigFile.json", "exampleConfigFile" => "/exampleConfigFile.json" ];
     public $connections = [];
+    public $mode = '-modeTop-';
 
     public function __construct( $username='Guest', $dbsConfigFile=null ) {
         $this->connections = $this->connectToDatabases ($username, $dbsConfigFile);
@@ -263,6 +264,8 @@ class class_NicerAppWebOS_database_API {
                 $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS, $cRec['username'], $cRec );
             else
                 $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS);
+
+            $this->mode = $db->mode;
         }
         if (strpos('fsdb', $ct)!==false) {
             $db = new class_NicerAppWebOS_database_API_fileSystemDB_version1 ( clone $naWebOS, $username, $cRec);

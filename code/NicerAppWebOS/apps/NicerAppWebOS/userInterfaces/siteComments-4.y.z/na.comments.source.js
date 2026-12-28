@@ -678,7 +678,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
         var $content = $('#siteToolbarRight .vividDialogContent').first();
         if ($content.length) {
-            if ($content.html().length < 20) $content.html(html);
+            if ($content.html().length < 50) $content.html(html);
         } else {
             $tb.html(html);
         }

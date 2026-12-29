@@ -72,8 +72,9 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 
     <li class="todoList"><div>(2026) Get na.m.log() to log per datetimeRangeBegin.milliseconds to datetimeRangeEnd.milliseconds into a database on the server, for use in /view/logs as the PHP data belonging to a PHP session_id().<br/>
     Status : Completed javascript code, now needs revamped generalizedDatabaseAPI written and called, and db businesslogic PHP code.</div></li>
-<!--
-    <li class="todoList"><div>(2027)</div></li>-->
+
+
+    <li class="todoList"><div>(2027) Support oAuth for logins and site registrations.<br/>allow for display name setting on account config page -> use grok/claude/gemini to create that all.</div></li>
 
 
     <li class="todoList"><div>(2027) For bot traffic, output all comments (based on $_GET vars indicating a date time range) as part of the initial HTML delivery</div></li>

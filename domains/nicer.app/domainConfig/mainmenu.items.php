@@ -36,6 +36,22 @@
                 ]
             ]
         ],
+        "docs__businessPlan" => [
+            'apps-current' => [
+                'NicerApp-WebOS__pageSettings' => [
+                    'misc' => [
+                        'folder' => '/NicerAppWebOS/apps/NicerAppWebOS/content-management-systems/NicerAppWebOS'
+                    ],
+                    "apps" => [
+                        'diskText' => [
+                            'file' => '/NicerAppWebOS/BUSINESS-PLAN.php',
+                            'title' => '/NicerAppWebOS/BUSINESS-PLAN.title.php',
+                            'seoValue' =>  [ 'business-plan', 'businessPlan', 'BusinessPlan', 'bp' ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
         "docs__todoList" => [
             'apps-current' => [
                 'NicerApp-WebOS__pageSettings' => [

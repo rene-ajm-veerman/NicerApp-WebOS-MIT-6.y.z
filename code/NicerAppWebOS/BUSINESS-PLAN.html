@@ -1,0 +1,51 @@
+<script type="text/javascript">
+    na.site.globals.app = '/business-plan';
+</script>
+<h1>NicerApp WebOS Businessplan 2027 and beyond :</h1>
+<p class="backdropped">
+Open-source still hasn't come up with a viable business plan either, and the commercial OS providers have become a quagmire of malware, spyware, buggy apps and expensive apps that only work when the powers that be will let you use that app.<br/>
+So i'm going to be doing something new :
+</p>
+<h1>Income</h1>
+<ul class="todoList" style="width:50%; width:content-width;">
+    <li class="todoList"><div>Premium and Pro tier services.</div></li>
+    <li class="todoList"><div>Paid exclusive services for niche groups.</div></li>
+</ul>
+
+<!--<h1>Reloading in 1 minute</h1>
+<script id="pageReloader" type="text/javascript">
+</script>-->
+
+<p class="backdropped">
+<a class="nomod noPushState" target="ClaudeAI_na" href="https://Claude.AI/chat?referer=nicerDotAppSlash_bp">Claude.AI/chat</a> to the rescue :<br/>
+(C) 2026 Rene AJM Veerman [rene.veerman.netherlands@gmail.com] as functional specifications writer, and Claude for implementing it.
+</p>
+<div id="pageReloading" style="margin-left:100px" class="backdropped">Reloading in <span id="pageReloader">20</span> seconds</div>
+<script>
+clearInterval(window.naPageReloader); // never stack timers after a reload
+(function () {
+    var left = 20;
+    window.naPageReloader = setInterval(function () {
+        var el = document.getElementById('pageReloader');
+        if (!el) return; // you're on another page: don't reload it
+        el.textContent = --left;
+        if (left > 0) return;
+        left = 20;
+ // highlight: two lime-on-blue pulses, 900 ms in total
+        el.animate([
+            { backgroundColor: 'transparent', color: 'inherit', transform: 'scale(1)' },
+            { backgroundColor: 'rgba(0,0,255,0.6)', color: 'lime', transform: 'scale(1.6)' },
+            { backgroundColor: 'transparent', color: 'inherit', transform: 'scale(1)' }
+        ], { duration: 450, iterations: 2, easing: 'ease-in-out' });
+        el.style.display = 'inline-block'; // needed for scale() on a span
+
+        setTimeout(function () {
+            var app = na.site.globals.app;
+            var url = typeof app === 'string' && app.charAt(0) !== '{'
+                ? app
+                : na.m.encode_base64_url(typeof app === 'string' ? app : JSON.stringify(app));
+            na.site.loadContent(null, url);
+        }, 900);
+    }, 1000);
+})();
+</script>

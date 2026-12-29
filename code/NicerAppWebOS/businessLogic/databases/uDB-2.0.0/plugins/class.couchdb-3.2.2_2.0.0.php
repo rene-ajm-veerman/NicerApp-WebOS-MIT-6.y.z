@@ -32,8 +32,6 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
         $this->cms = $naWebOS;
         //$db = $naWebOS->dbs->findConnection('couchdb');
 
-        if (!is_array($cRec)) $cRec = [];
-
         $an = $this->translate_plainGroupName_to_couchdbGroupName('Administrators');
         $gn = $this->translate_plainGroupName_to_couchdbGroupName('Guests');
 
@@ -52,7 +50,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
         );
         $this->admin = $admin;
 
-        //echo 't3321:'.$username.'<br/>';
+        //echo 't3321:'.$username.'<pre>'; var_dump ($cRec); echo '</pre><br/>';
         if ($username=='admin') {
             $this->cdb = new Sag($cRec['host'], $cRec['port'], 'admin', $cRec['password']);
             $this->cdb->setHTTPAdapter($cRec['httpAdapter'], 'admin', $cRec['password']);
@@ -62,7 +60,6 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
             $this->cdb->setHTTPAdapter($cRec['httpAdapter'], $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password']);
             $this->cdb->useSSL($cRec['useSSL']);
         } else {
-            echo '<h1>FALLBACK</h1>';
             $this->cdb = new Sag('127.0.0.1', 5984, $this->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
             $this->cdb->setHTTPAdapter('HTTP_CURL', $this->translate_plainUserName_to_couchdbUserName('Guest'), 'Guest');
             $this->cdb->useSSL(false);
@@ -74,19 +71,19 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
             echo '<pre style="color:navy;background:white;margin:10px;padding:10px;border-radius:10px;">t1977:'; var_dump ($cRec);  var_dump ($username); /*var_dump (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS));*/ echo '</pre>';
         }
         try {
-            //echo '<pre style="color:brown;">t710: '; var_dump ($cRec); var_dump (debug_backtrace()); echo '</pre>';
+            //
             if (is_array($cRec) && is_string($cRec['username']) && $cRec['username']!=='') {
+                //echo '<pre style="color:brown;">t710: '; var_dump ($cRec); var_dump (debug_backtrace()); echo '</pre>';
                 if ($cRec['username']=='Administrator') {
                     //echo '<h2 style="color:green;">Logging in as "Administrator"</h2>'; //exit;
-                    $naLoginResult = cdb_login ($this, $this->cdb, $cRec, $cRec['username'], $cRec['password']);
+                    $naLoginResult = cdb_login ($this, $this->cdb, $cRec);
                     $this->mode = 1;
                 } else {
                     //$dbg = [ $this->translate_plainUserName_to_couchdbUserName($cRec['username']), $cRec['password'] ]; echo '<div style="color:yellow;background:navy">'.json_encode($dbg,JSON_PRETTY_PRINT).'</div>';
-                    $naLoginResult = cdb_login ($this, $this->cdb, null, null);
+                    $naLoginResult = cdb_login ($this, $this->cdb);
                     $this->mode = $naLoginResult;
                 }
             } else{
-                echo '<h1>FALLBACK2</h1>';
                 $naLoginResult = cdb_login ($this, $this->cdb, null, null);
                 $this->mode = 3;
             }
@@ -147,6 +144,10 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
             //echo '<pre>'.$this->cn.'::__construct() : cdb_login() FATAL ERROR : '; var_dump ($naLoginResult); echo '</pre>'; exit();
         }
         //$_SESSION['loginResult'] = $naLoginResult;
+
+        global $naUsername;
+        $naUsername = $naLoginResult['username'];
+
 
         if (!$naLoginResult) return $naLoginResult; //die ('500 - could not login using username "'.$cRec['username'].' to NicerApp WebOS.');
 

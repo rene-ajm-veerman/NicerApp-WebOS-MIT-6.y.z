@@ -1,4 +1,8 @@
-<h1>2026-12-29 22:26CET (timezone for The Netherlands) : server down pending improvements to it's core code.</h1>
+<h1>2026-12-29 23:01CET (timezone for The Netherlands) : server down pending improvements to it's core code.</h1>
+<p>
+But we'll come back twice as stable and thrice as secure!<br/>
+At the latest in 2 days from now..
+</p>
 <?php
 /*
 THIS FILE MAY NOT BE CHANGED BY ANYONE EXCEPT The Owner OF

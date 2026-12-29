@@ -29,13 +29,9 @@ class class_NicerAppWebOS_database_API {
         if ($naDebugStartup) { echo '<h2 style="color:skyblue;background:navy">'.na_plainUsername_from_couchdbUsername($username).'</h2>'; };
         try {
             if (na_plainUsername_from_couchdbUsername($username)!=='Administrator') {
-                $c = $this->connectToDatabase (na_couchdbUsername_from_plainUsername($username), 'couchdb');
+                $c = $this->connectToDatabase ('said_by___Rene__AJM__Veerman', 'couchdb');
                 $r = cdb_login ($c, $c->cdb, null, null);
                 echo '<pre style="font-size:large;font-weight:bold;">'; var_dump ($cRec); var_dump($r); echo '</pre>'; exit;
-                if (is_array($r)) {
-                    global $naUsername;
-                    $naUsername = na_plainUsername_from_couchdbUsername($cRec['databases']['couchdb']['username']);
-                }
                 //if (true || $naDebugStartup) { echo '<pre>t459:'; var_dump ($r); var_dump ($c->cdb->getSession()); echo '</pre>'; };
                 $ret[] = [
                     'ct' => 'couchdb',
@@ -116,14 +112,14 @@ class class_NicerAppWebOS_database_API {
         $db = null;
         //echo 't932:<pre style="color:navy">'; var_dump ($ct); var_dump($cRec); echo '</pre>';
         if (strpos('couchdb', $ct)!==false) {
-            if (true || $naDebugStartup) {
+            if ($naDebugStartup) {
                 echo '<h1 style="color:red;background:white;margin:10px;padding:10px;border-radius:10px">Now logging in as '.$username.'</h1>'.PHP_EOL;
                 echo '<pre style="color:purple;background:white;margin:10px;padding:10px;border-radius:10px">'; var_dump ($cRec); echo '</pre>';
             }
             if (is_array($cRec))
                 $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS, $cRec['username'], $cRec );
             else
-                $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS);
+                $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS, $username);
 
             $this->mode = $db->mode;
         }

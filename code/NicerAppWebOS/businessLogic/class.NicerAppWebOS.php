@@ -925,7 +925,7 @@ class NicerAppWebOS {
                     return false;
                 } else {
                     //cdb_login ($db, $cdb, $this->domainFolderForDB.'___Guest', 'Guest');
-                    echo '<h1>'.$dataSetName.'</h1>';
+                    echo '<h1>t74:'.$dataSetName.'</h1>';
                     echo '<pre>'; var_dump($e); echo '</pre>';
                     $db = $naWebOS->dbsAdmin->findConnection('couchdb');
                     $cdb = $db->cdb;

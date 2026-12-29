@@ -869,7 +869,7 @@ function translate_couchdbGroupName_to_plainGroupName ($gn) {
 }
 
 
-function cdb_login($db, $cdb, $cRec) {
+function cdb_login($db, $cdb, $cRec=null) {
     //echo 't564=<pre style="color:green">';var_dump ($cRec); var_dump($password);echo '</PRE>';
     $fncn = '.../NicerAppWebOS/functions.php::cdb_login()';
     global $naWebOS;

@@ -1183,7 +1183,7 @@ class class_naComments {
             $it,
             $naUsername
         ];
-        var_dump ($naUsername); exit;
+        //echo 't777: <pre>'; var_dump ($naUsername); exit;
 
         $isMine = isset($it['clientUsername'])
         && na_plainUsername_from_couchdbUsername($it['clientUsername'])

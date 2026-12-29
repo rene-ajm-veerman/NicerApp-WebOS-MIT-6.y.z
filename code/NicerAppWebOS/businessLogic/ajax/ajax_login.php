@@ -111,7 +111,6 @@ if ($callOK) {
         //if (!empty($_POST['rememberme'])) { echo 'a';
         /*
             $rememberMe->createCookie($_POST['loginName']);
-            unset($_COOKIE['cdb_loginName']);
             setcookie('cdb_loginName', $_POST['loginName'], time() + 604800, '/');
             unset($_COOKIE['cdb_authSession_cookie']);
             setcookie('cdb_authSession_cookie', null, -1, '/');

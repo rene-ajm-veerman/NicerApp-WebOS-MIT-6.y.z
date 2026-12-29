@@ -1170,7 +1170,6 @@ class class_naComments {
         global $naIP;
         global $naWebOS;
         global $naUsername;
-        $naUsername = na_plainUsername_from_couchdbUsername($_COOKIE['cdb_loginName']);
         global $users;
 
         $h = (
@@ -2132,17 +2131,18 @@ class class_naComments {
 
     public function add($in=null) {
         $fncn = $this->cn.'::add($in)';
-        global $naWebOS;
+        global $naWebOS, $naUsername;
         if (!is_array($in)) trigger_error ($fncn.' : !is_array($in)', E_USER_ERROR);
         if (!array_key_exists('rec',$in)) trigger_error ($fncn.' : !array_key_exists("rec",$in)', E_USER_ERROR);
         $rec = json_decode($in['rec'], true);
         $rec['_id'] = randomString(20);
         global $naIP; $rec['clientIP'] = $naIP;
-        $rec['clientDatetime'] =
-        $rec['datetimeServer'] = time();
+        $rec['clientDatetime']
+        = $rec['datetimeServer'] = time();
+        $rec['clientUsername'] = $naUsername;
+        $rec['hidden'] = false; // always public, handled by the 'Categories' features instead now.
         $rec['datetimeStr'] = naDateTimeStr($rec['clientDatetime'], $rec['clientTZoffset']);
         $rec['msgHTML'] = str_replace ('<p><span class="backdropped"', '<p class="backdropped"', $rec['msgHTML']);
-        $rec['msgHTML'] = str_replace ('</span>', '', $rec['msgHTML']);
         $rec['msgHTML'] = str_replace ('<p>', '<p class="backdropped">', $rec['msgHTML']);
 
         // Photo album attachments → structured array on the comment doc
@@ -2163,7 +2163,6 @@ class class_naComments {
     {
         $fncn = $this->cn . '::edit($in)';
         global $naWebOS, $naIP, $naUsername;
-        $naUsername = $_COOKIE['cdb_loginName'];
 
         if (!is_array($in)) {
             trigger_error($fncn . ' : !is_array($in)', E_USER_ERROR);
@@ -2173,6 +2172,8 @@ class class_naComments {
         }
 
         $rec = json_decode($in['rec'], true);
+        $rec['clientUsername'] = $naUsername;
+        $rec['hidden'] = false; // always public, handled by the 'Categories' features instead now.
         if (empty($rec['id'])) {
             echo json_encode(['error' => 'Missing comment id']);
             return;
@@ -2218,7 +2219,6 @@ class class_naComments {
             $doc->msgHTML = preg_replace('/<p><span class="backdropped">\s*<\/span><\/p>/i', '', $doc->msgHTML);
             $doc->msgHTML = preg_replace('/<p class="backdropped">\s*<\/p>/i', '', $doc->msgHTML);
             $doc->msgHTML = str_replace('<p><span class="backdropped"', '<p class="backdropped"', $doc->msgHTML);
-            $doc->msgHTML = str_replace('</span>', '', $doc->msgHTML);
             $doc->msgHTML = str_replace('<p>', '<p class="backdropped">', $doc->msgHTML);
 
             // Edit metadata

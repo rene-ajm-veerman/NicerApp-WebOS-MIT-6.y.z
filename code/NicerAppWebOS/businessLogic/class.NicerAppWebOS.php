@@ -336,8 +336,8 @@ class NicerAppWebOS {
 
                 global $naUsername;
                 //echo '<pre style="color:blue;">';var_dump($_COOKIE);var_dump($this->dbsAdmin); echo '</pre>'; exit;
-                if (array_key_exists('cdb_loginName',$_COOKIE)) {
-                    $un = $_COOKIE['cdb_loginName'];
+                if (is_string($naUsername) && $naUsername!=='') {
+                    $un = $naUsername;
                     $dn = $naWebOS->domainFolderForDB;
                     $un = preg_replace('/.*___/','', $un);
                     $un = $dn.'___'.str_replace(' ','__',str_replace('_', '.', $un));
@@ -1585,7 +1585,6 @@ class NicerAppWebOS {
         global $naLAN;
         global $naIP;
         global $naUsername;
-        $naUsername = $_COOKIE['cdb_loginName']??'Guest';
         global $naIsBot;
         $debug = $this->debugThemeLoading;
 
@@ -2285,36 +2284,10 @@ class NicerAppWebOS {
             //$preferredSelectorName = 'site (for all viewers)';so
         //}
 
-        //echo '<pre>';var_dump ($_SESSION); var_dump ($_COOKIE); echo '</pre>';
-        if (
-            false
-            || (
-                !isset($_COOKIE)
-                || !is_array($_COOKIE)
-                || !array_key_exists('cdb_loginName',$_COOKIE)
-                || $_COOKIE['cdb_loginName']===''
-                //|| !$_SESSION['cdb_userIsAdministrator']
-            )
-        ) {
-            $selectors[0]['display'] = false;
-            $selectors[1]['display'] = false;
-            if (array_key_exists(2,$selectors)) $selectors[2]['display'] = false;
-        };
-        //echo '<pre>'; var_dump ($selectors);
-
-        global $naIP;
-        $username100 =
-            (array_key_exists('cdb_loginName', $_COOKIE)
-                ? $_COOKIE['cdb_loginName']
-                : 'Guest'
-            );
-            //var_dump($username100); exit;
+        global $naIP, $naUsername;
+        $username100 = $naUsername;
         $username100 = $db->translate_couchdbUserName_to_plainUserName ($username100);
-            //var_dump($username100);
-        //echo '<pre style="color:blue;">'; var_dump ($username100); echo '</pre>'; //exit();
         $username101 = $db->translate_plainUserName_to_couchdbUserName ($username100);
-        //var_dump($username101); echo '<pre>'; var_dump ($this->dbs->findConnection('couchdb')->cdb->getSession()->body->userCtx); exit();
-
 
         if (
                     (
@@ -2576,6 +2549,8 @@ class NicerAppWebOS {
 
 
     public function getPageCSS_specific($selector) {
+        global $naUsername;
+
         $debug = $this->debugThemeLoading;
         $cdbFunctional1a = true;
         $fncn = $this->cn.'::getPageCSS_specific()';
@@ -2625,7 +2600,7 @@ class NicerAppWebOS {
                     if ($permissionType=='read') {
                         foreach ($permissionsRec as $accountType => $accountsList) {
                             foreach ($accountsList as $idx => $userOrGroupID) {
-                                $un = $db->translate_plainUserName_to_couchdbUserName(array_key_exists('cdb_admin_loginName',$_COOKIE)?$_COOKIE['cdb_loginName']:'Guest');
+                                $un = $naUsername;
                                 if ($accountType == 'users') {
                                     $adjustedUserOrGroupID = $db->translate_plainUserName_to_couchdbUserName($userOrGroupID);
                                 } else {

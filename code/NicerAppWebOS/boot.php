@@ -252,6 +252,7 @@ NicerApp WebOS from Nicer Enterprises
             session_start();
 
 
+            /*
             if (isset($_COOKIE)
                 && is_array($_COOKIE)
                 && array_key_exists('cdb_loginName', $_COOKIE)
@@ -266,7 +267,9 @@ NicerApp WebOS from Nicer Enterprises
             } else {
                 $_SESSION['cdb_authSession_cookie'] = null;
                 $_SESSION['cdb_loginName'] = 'Guest';
-            }
+            }*/
+
+
         } else {
             ini_set('session.gc_maxlifetime', 3600 * 24 * 7);
             session_start();

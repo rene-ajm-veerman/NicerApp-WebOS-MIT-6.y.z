@@ -72,17 +72,25 @@ class SagCURLHTTPAdapter extends SagHTTPAdapter {
     // cURL wants the headers as an array of strings, not an assoc array
     //if(is_array($reqHeaders) && sizeof($reqHeaders) > 0) {
       $opts[CURLOPT_HTTPHEADER] = array();
-      $opts[CURLOPT_HTTPHEADER][] = 'AuthSession: '.$_COOKIE['cdb_authSession_cookie'];
-      $url2 = "{$this->proto}://{$this->host}:{$this->port}{$url}";
-      //var_dump ($url2); echo '<pre>'.json_encode(debug_backtrace(),JSON_PRETTY_PRINT).'</pre>';
-      $opts[CURLOPT_URL] = $url2;
+
+      if (
+        is_array($_COOKIE)
+        && array_key_exists('cdb_authSession_cookie',$_COOKIE)
+        && array_key_exists('cdb_loginName',$_COOKIE)
+        //&& strpos($_COOKIE['cdb_loginName'],'Administrator')===false
+      ) {
+        $opts[CURLOPT_HTTPHEADER][] = 'AuthSession: '.$_COOKIE['cdb_authSession_cookie'];
+        $url2 = "{$this->proto}://{$this->host}:{$this->port}{$url}";
+        //var_dump ($url2); echo '<pre>'.json_encode(debug_backtrace(),JSON_PRETTY_PRINT).'</pre>';
+        $opts[CURLOPT_URL] = $url2;
+      }
 
       foreach($reqHeaders as $k => $v) {
         $opts[CURLOPT_HTTPHEADER][] = "$k: $v";
       }
     //}
 
-    if ($naDebugStartup) { echo ('<pre style="color:blue;background:white;margin:10px;padding:10px;border-radius:10px;">t3210B:'); var_dump ($url2); var_dump ($opts[CURLOPT_HTTPHEADER]); echo '</pre>'; } // die();
+    if ($naDebugStartup) { echo ('<pre style="color:blue;background:white;margin:10px;padding:10px;border-radius:10px;">t3210B:'); var_dump ($url2); var_dump ($opts[CURLOPT_HTTPHEADER]); var_dump(strpos($_COOKIE['cdb_loginName'],'Administrator')); echo '</pre>'; } // die();
 
     // send data through cURL's poorly named opt
     //echo '<pre style="color:green">'; var_dump ($data); echo '</pre>'.PHP_EOL;

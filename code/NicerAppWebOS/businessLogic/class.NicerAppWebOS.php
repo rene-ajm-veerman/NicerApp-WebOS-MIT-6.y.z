@@ -873,13 +873,13 @@ class NicerAppWebOS {
 
     public function getContent__data_by_users ($username=null, $url1=null, $dataID=null) {
         $fncn = $this->cn.'::getContent__data_by_users()';
+        $debug = false;
+
         global $rootPath_na;
         global $naWebOS;
         $db = $naWebOS->dbsAdmin->findConnection('couchdb');
-
-        //echo '<pre>t299:'; var_dump ($db->cdb->getSession()); echo '</pre>';
         $cdb = $db->cdb;
-        $debug = false;
+        //echo '<pre>t299:'; var_dump ($db->cdb->getSession()); echo '</pre>';
 
         $relTableName = 'data_by_users';
         $dataSetName = $db->dataSetName($relTableName);

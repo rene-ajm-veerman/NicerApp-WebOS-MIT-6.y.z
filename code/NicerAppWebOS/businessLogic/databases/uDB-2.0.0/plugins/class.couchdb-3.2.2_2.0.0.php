@@ -44,9 +44,8 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
         //echo '<pre>t9382:'; var_dump($username); var_dump ($cRec); echo json_encode(debug_backtrace(),JSON_PRETTY_PRINT); echo '</pre>';
 
         $admin = (
-            $username==$this->translate_plainUserName_to_couchdbUserName($naWebOS->ownerInfo['OWNER_NAME'])
-            || $username==$this->translate_plainUserName_to_couchdbUserName('Administrator')
-            || $username=='admin'
+            $username==$this->translate_plainUserName_to_couchdbUserName('Administrator')
+            || $this->translate_plainUserName_to_couchdbUserName('Administrator')==$username
         );
         $this->admin = $admin;
 
@@ -395,6 +394,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
     }
 
     public function translate_plainUserName_to_couchdbUserName ($un) {
+        if (is_null($un)) $un = 'Guest';
         global $naWebOS;
         $dn = $this->dataSetName_domainName($naWebOS->domainFolder);
         //echo $dn; exit;
@@ -402,7 +402,7 @@ class class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 {
         return $dn.'___'.str_replace(' ','__',str_replace('.', '_', $un));
     }
     public function translate_couchdbUserName_to_plainUserName ($un) {
-        if (is_null($un)) return null;
+        if (is_null($un)) $un = 'Guest';
         $un = preg_replace('/.*___/','', $un);
         return str_replace('_','.',str_replace('__', ' ', $un));
     }

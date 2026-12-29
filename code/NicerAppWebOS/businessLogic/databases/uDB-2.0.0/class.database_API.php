@@ -31,7 +31,7 @@ class class_NicerAppWebOS_database_API {
             if (na_plainUsername_from_couchdbUsername($username)!=='Administrator') {
                 $c = $this->connectToDatabase ('said_by___Rene__AJM__Veerman', 'couchdb');
                 $r = cdb_login ($c, $c->cdb, null, null);
-                echo '<pre style="font-size:large;font-weight:bold;">'; var_dump ($cRec); var_dump($r); echo '</pre>'; exit;
+                //echo '<pre style="font-size:large;font-weight:bold;">'; var_dump ($cRec); var_dump($r); echo '</pre>'; exit;
                 //if (true || $naDebugStartup) { echo '<pre>t459:'; var_dump ($r); var_dump ($c->cdb->getSession()); echo '</pre>'; };
                 $ret[] = [
                     'ct' => 'couchdb',
@@ -53,6 +53,12 @@ class class_NicerAppWebOS_database_API {
                     if ($naDebugStartup) {
                         echo '<pre style="color:yellow;background:navy;margin:10px;padding:10px;border-radius:10px;">t782B:'; echo '</pre>';
                     }
+                    $ret[] = [                 // this was missing
+                        'ct' => 'couchdb',
+                        'cRec' => $cRec,
+                        'conn' => $c
+                    ];
+                    return $ret;
                 } catch (Throwable $e) {
                     //echo 'Logging in as "'.$un.'" failed; now logging in as "admin"';
                     $username = 'admin';

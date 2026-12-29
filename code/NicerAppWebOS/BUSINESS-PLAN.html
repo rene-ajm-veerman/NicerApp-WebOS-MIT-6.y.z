@@ -12,6 +12,9 @@ So i'm going to be doing something new :
     <li class="todoList"><div>Paid exclusive services for niche groups.</div></li>
 </ul>
 
+<h1>About my humanity</h1>
+<iframe class="backdropped" artist="Rag n Bone man" song="Human" width="560" height="315" src="https://www.youtube.com/embed/L3wKzyIN1yk?si=pS4G5_AhzF5eD4gA" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 <!--<h1>Reloading in 1 minute</h1>
 <script id="pageReloader" type="text/javascript">
 </script>-->
@@ -44,6 +47,8 @@ clearInterval(window.naPageReloader); // never stack timers after a reload
             var url = typeof app === 'string' && app.charAt(0) !== '{'
                 ? app
                 : na.m.encode_base64_url(typeof app === 'string' ? app : JSON.stringify(app));
+            var stamp = new Date().toISOString().replace(/[:.]/g, '-'); // UTC, URL-safe
+            url = url.split('?')[0] + '?t=' + stamp; // t is the only query parameter
             na.site.loadContent(null, url);
         }, 900);
     }, 1000);

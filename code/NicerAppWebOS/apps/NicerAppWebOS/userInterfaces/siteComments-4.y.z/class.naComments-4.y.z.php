@@ -1180,9 +1180,10 @@ class class_naComments {
             array_key_exists('hidden',$it),
             array_key_exists('hidden',$it) && $it['hidden'],
             $h,
-            $it
+            $it,
+            $naUsername
         ];
-        //var_dump ($h);
+        var_dump ($naUsername); exit;
 
         $isMine = isset($it['clientUsername'])
         && na_plainUsername_from_couchdbUsername($it['clientUsername'])

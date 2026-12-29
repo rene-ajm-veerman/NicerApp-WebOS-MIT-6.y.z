@@ -1,3 +1,4 @@
+<h1>2026-12-29 22:26CET (timezone for The Netherlands) : server down pending improvements to it's core code.</h1>
 <?php
 /*
 THIS FILE MAY NOT BE CHANGED BY ANYONE EXCEPT The Owner OF
@@ -30,7 +31,7 @@ NicerApp WebOS from Nicer Enterprises
     global $naDebugThemeLoading;
     $naDebugThemeLoading = false;
 
-    ini_set('memory_limit','2G'); // hacker deterrence by keeping it at 2G.
+    ini_set('memory_limit','50M'); // hacker deterrence by keeping it at 50M.
     set_time_limit(70); // 70 seconds; also for hacker deterrence. can be overridden by individual ajax scripts though!
 
     global $naSettings;
@@ -250,27 +251,7 @@ NicerApp WebOS from Nicer Enterprises
         if (session_status() === PHP_SESSION_NONE) {
             ini_set('session.gc_maxlifetime', 3600 * 24 * 7);
             session_start();
-
-
-            /*
-            if (isset($_COOKIE)
-                && is_array($_COOKIE)
-                && array_key_exists('cdb_loginName', $_COOKIE)
-                && is_string($_COOKIE['cdb_loginName'])
-                && $_COOKIE['cdb_loginName']!=''
-                && array_key_exists('cdb_authSession_cookie', $_COOKIE)
-                && is_string($_COOKIE['cdb_authSession_cookie'])
-                && $_COOKIE['cdb_authSession_cookie']!=''
-            ) {
-                $_SESSION['cdb_authSession_cookie'] = $_COOKIE['cdb_authSession_cookie'];
-                $_SESSION['cdb_loginName'] = $_COOKIE['cdb_loginName'];
-            } else {
-                $_SESSION['cdb_authSession_cookie'] = null;
-                $_SESSION['cdb_loginName'] = 'Guest';
-            }*/
-
-
-        } else {
+       } else {
             ini_set('session.gc_maxlifetime', 3600 * 24 * 7);
             session_start();
         }

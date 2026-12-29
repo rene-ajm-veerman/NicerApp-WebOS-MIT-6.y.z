@@ -13,6 +13,7 @@
 
 require_once(realpath(dirname(__FILE__).'/../../NicerAppWebOS/boot.php')); // adjust path if needed
 global $naWebOS, $naUsername;
+$loginName = $naUsername;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');

@@ -12,6 +12,7 @@ class class_NicerAppWebOS_database_API {
     public $mode = '-modeTop-';
 
     public function __construct( $username='Guest', $dbsConfigFile=null ) {
+        //var_dump(['t'=>1,'$username'=>'Guest']);exit;
         $this->connections = $this->connectToDatabases ($username, $dbsConfigFile);
         return $this;
     }
@@ -28,26 +29,9 @@ class class_NicerAppWebOS_database_API {
         if ($naDebugStartup) { echo '<h2 style="color:skyblue;background:navy">'.na_plainUsername_from_couchdbUsername($username).'</h2>'; };
         try {
             if (na_plainUsername_from_couchdbUsername($username)!=='Administrator') {
-                if ($naDebugStartup) {
-                    echo '<pre style="color:lime;background:blue;margin:10px;padding:10px;border-radius:10px;">t782A:'; var_dump ($username); var_dump($_COOKIE); echo '</pre>';
-                }
-                $cRec = [
-                    'databases' => [
-                        'couchdb' => [
-                            'host' => '127.0.0.1',
-                            'port' => 5984,
-                            'useSSL' => false,
-                            "httpAdapter" => "HTTP_CURL",
-                            'username' => na_couchdbUsername_from_plainUsername($username),
-                            'password' => 'Guest'
-
-                        ]
-                    ]
-                ];
-                //echo '<h1>T1</h1>';
-                $c = $this->connectToDatabase ($cRec['databases']['couchdb']['username'], 'couchdb', $cRec['databases']['couchdb']);
-                $r = cdb_login ($c, $c->cdb, $cRec, null);
-                //echo '<pre style="font-size:large;font-weight:bold;">'; var_dump ($cRec); var_dump($r); echo '</pre>';
+                $c = $this->connectToDatabase (na_couchdbUsername_from_plainUsername($username), 'couchdb');
+                $r = cdb_login ($c, $c->cdb, null, null);
+                echo '<pre style="font-size:large;font-weight:bold;">'; var_dump ($cRec); var_dump($r); echo '</pre>'; exit;
                 if (is_array($r)) {
                     global $naUsername;
                     $naUsername = na_plainUsername_from_couchdbUsername($cRec['databases']['couchdb']['username']);
@@ -59,7 +43,6 @@ class class_NicerAppWebOS_database_API {
                     'conn' => $c // !! is_null($cRec) inside this call. meaning we use $_COOKIE['cdb_authSession_cookie]
                 ];
                 return $ret;
-                exit;
             } else {
                 $r = true;
                 $un = na_couchdbUsername_from_plainUsername($username);
@@ -111,129 +94,6 @@ class class_NicerAppWebOS_database_API {
                 //echo '<pre>t459:'; var_dump ($r); die;
             }
 
-            /*
-            $un = na_couchdbUsername_from_plainUsername($username);
-            if ($naDebugStartup) { echo '<pre style="color:yellow;background:navy">'.$un.'</pre>'; };
-            $fn = $naWebOS->path.'/domains/'.$naWebOS->domainFolder.'/domainConfig/databases.username-'.$un.'.json';
-            $cRec = json_decode(file_get_contents($fn),true);
-            if ($naDebugStartup) {
-                echo '<pre style="color:lime;background:navy;margin:10px;padding:10px;border-radius:10px;">t782A:'; var_dump ($fn); var_dump ($cRec); var_dump (error_get_last()); echo '</pre>';
-            }
-            try {
-                $c = $this->connectToDatabase ( $un, 'couchdb', $cRec['databases']['couchdb'] );
-                if ($naDebugStartup) {
-                    echo '<pre style="color:yellow;background:navy;margin:10px;padding:10px;border-radius:10px;">t782B:'; echo '</pre>';
-                }
-            } catch (Throwable $e) {
-                //echo 'Logging in as "'.$un.'" failed; now logging in as "admin"';
-                $username = 'admin';
-                $fn2 = $naWebOS->path.'/domains/'.$naWebOS->domainFolder.'/domainConfig/databases.username-'.$username.'.json';
-                $cRec2 = json_decode(file_get_contents($fn2),true);
-                global $naDebugStartup;
-                if ($naDebugStartup) {
-                    echo '<pre style="color:orange;background:navy;margin:10px;padding:10px;border-radius:10px;">t783:'; var_dump ($fn2); var_dump ($cRec2); var_dump (error_get_last()); echo '</pre>';
-                }
-                $c = $this->connectToDatabase ( $username, 'couchdb', $cRec2['databases']['couchdb'] );
-                if ($naDebugStartup) {
-                    echo '<pre style="color:purple">'; var_dump ($c); echo '</pre>';
-                }
-                $ret[] = [
-                    'ct' => 'couchdb',
-                    'cRec' => $cRec2,
-                    'conn' => $c // !! is_null($cRec) inside this call. meaning we use $_COOKIE['cdb_authSession_cookie]
-                ];
-                return $ret;
-            }
-            */
-
-
-            if ($naDebugStartup) {
-                echo '<pre style="color:white;background:navy;margin:10px;padding:10px;border-radius:10px;">t452:'; var_dump ($c->username); var_dump ($c->roles); var_dump ($username); var_dump ($this->connections); echo '</pre>';
-            }
-
-            $db = $this->connectToDatabase ( $username, 'couchdb', $cRec['databases']['couchdb'] );
-            $ret[] = [
-                'ct' => 'couchdb',
-                'cRec' => $cRec,
-                'conn' => $db // !! is_null($cRec) inside this call. meaning we use $_COOKIE['cdb_authSession_cookie]
-            ];
-
-            /*
-            if (empty($this->connections)) $c->cdb->user = null;
-            if (is_null($c->cdb->user)) {
-
-                $db = $this->connectToDatabase ( $username, 'couchdb', $cRec['databases']['couchdb'] );
-                $username2 = $db->translate_plainUserName_to_couchdbUserName('Administrator');
-                $fn2 = $naWebOS->path.'/domains/'.$naWebOS->domainFolder.'/domainConfig/databases.username-'.$username2.'.json';
-                $cRec2 = json_decode(file_get_contents($fn2),true);
-                global $naDebugStartup;
-                if ($naDebugStartup) {
-                    echo '<pre style="color:orange;background:navy;margin:10px;padding:10px;border-radius:10px;">t783B:';var_dump ($fn2); var_dump ($cRec2); var_dump (error_get_last()); echo '</pre>'; //sexit;
-                }
-
-                $username = $db->translate_plainUserName_to_couchdbUserName('Administrator');
-                $password = $cRec2['databases']['couchdb']['password'];
-                $host     = 'localhost:5984';
-
-                $command = sprintf(
-                    'curl -s -X PUT %s -d %s',
-                    escapeshellarg("http://{$host}/_node/_local/_config/admins/{$username}"),
-                                   escapeshellarg('"' . $password . '"')
-                );
-
-                $result = shell_exec($command);
-
-                $c = $this->connectToDatabase ( $username, 'couchdb', $cRec['databases']['couchdb'] );
-                //echo $result; // usually returns "" on success
-                /*
-                $db = $this->connectToDatabase ( $username, 'couchdb', $cRec['databases']['couchdb'] );
-                echo '<pre style="color:cyan;background:navy;margin:10px;padding:10px;border-radius:10px;">'; var_dump ($db); echo '</pre>';
-                $ret[] = [
-                    'ct' => 'couchdb',
-                    'cRec' => $cRec['databases']['couchdb'],
-                    'conn' => $db // !! is_null($cRec) inside this call. meaning we use $_COOKIE['cdb_authSession_cookie]
-                ];
-                global $naDebugStartup;
-                if ($naDebugStartup) {
-                    echo '<pre style="color:lime;background:navy;margin:10px;padding:10px;border-radius:10px;">t783C:'; var_dump ($ret); echo '</pre>';
-                }
-
-                $username2 = $db->translate_plainUserName_to_couchdbUserName('Administrator');
-                $fn2 = $naWebOS->path.'/domains/'.$naWebOS->domainFolder.'/domainConfig/databases.username-'.$username2.'.json';
-                $cRec2 = json_decode(file_get_contents($fn2),true);
-                global $naDebugStartup;
-                if ($naDebugStartup) {
-                    echo '<pre style="color:orange;background:navy;margin:10px;padding:10px;border-radius:10px;">t783B:'; var_dump ($db->cdb); var_dump ($fn2); var_dump ($cRec2); var_dump (error_get_last()); echo '</pre>'; //sexit;
-                }
-
-                $cdba = $db->cdb;//$ret[count($ret)-1]['conn']->cdb;
-                try {
-                    $r = $cdba->setDatabase('_users', true);
-                } catch (Throwable $e) {
-                    if ($naDebugStartup) {
-                        echo '<pre>t762e: ERROR CREATING _users DATABASE : '.$e->getMessage().'</pre>';
-                    }
-                    return false;
-                }
-                if ($naDebugStartup) {
-                    echo '<pre>t761:'; var_dump($r); echo '</pre>';
-                }
-                $r = $cdba->put ('org.couchdb.user:'.$db->translate_plainUserName_to_couchdbUserName('Administrator'),[
-                    'name' => $db->translate_plainUserName_to_couchdbUserName('Administrator'),
-                    'type' => 'user',
-                    'roles' => [
-                        $db->translate_plainGroupName_to_couchdbGroupName('Administrators'),
-                        $db->translate_plainGroupName_to_couchdbGroupName('Auditors'),
-                        $db->translate_plainGroupName_to_couchdbGroupName('Editors'),
-                        $db->translate_plainGroupName_to_couchdbGroupName('Guests')
-                    ],
-                    'password' => $cRec2['password']
-                ]);
-                if ($naDebugStartup) {
-                    echo '<pre>t762:'; var_dump($r); echo '</pre>';
-                }
-            }
-            */
         } catch (Throwable $e) {
             echo '<h2 style="color:orange;background:navy;margin:10px;padding:10px;border-radius:10px;">t453:'.$e->getMessage().'</h2>';
             echo '<pre style="color:orange;background:navy;margin:10px;padding:10px;border-radius:10px;">t453:'.json_encode(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),JSON_PRETTY_PRINT).'</pre>';
@@ -256,9 +116,9 @@ class class_NicerAppWebOS_database_API {
         $db = null;
         //echo 't932:<pre style="color:navy">'; var_dump ($ct); var_dump($cRec); echo '</pre>';
         if (strpos('couchdb', $ct)!==false) {
-            if ($naDebugStartup) {
+            if (true || $naDebugStartup) {
                 echo '<h1 style="color:red;background:white;margin:10px;padding:10px;border-radius:10px">Now logging in as '.$username.'</h1>'.PHP_EOL;
-                //echo '<pre style="color:purple;background:white;margin:10px;padding:10px;border-radius:10px">'; var_dump ($cRec); echo '</pre>';
+                echo '<pre style="color:purple;background:white;margin:10px;padding:10px;border-radius:10px">'; var_dump ($cRec); echo '</pre>';
             }
             if (is_array($cRec))
                 $db = new class_NicerAppWebOS_database_API_couchdb_3_2__2_0_0 ( clone $naWebOS, $cRec['username'], $cRec );

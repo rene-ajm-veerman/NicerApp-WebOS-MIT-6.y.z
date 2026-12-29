@@ -2573,248 +2573,227 @@ class NicerAppWebOS {
         unset ($selector['has_write_permission']);
         unset ($selector['permissions']);
 
-        /*
-        if (array_key_exists('worksWithoutDatabase',$selector) && $selector['worksWithoutDatabase']===true) {
-                $rec = [
-                    'default' => [
-                        '_id' => cdb_randomString(20),
-                        'role' => 'guests',
-                        'theme' => 'default',
-                        'specificityName' => 'site',
-                        'textBackgroundOpacity' => 0.4,
-                        'background' => '/siteMedia/backgrounds/tiled/grey/abstract_ice.jpg',
-                        'backgroundSearchKey' => 'landscape',
-                        'dialogs' => css_to_array (file_get_contents(
-                            realpath(dirname(__FILE__).'/../..')
-                            .'/NicerAppWebOS/themes/nicerapp_default.css'
-                        ))
-                    ]
-                ];
-                return $rec;
-        */
-        //} else {
-            if ($cdbFunctional1a) {
-                // check permissions
-                $hasPermission = false;
-                foreach ($permissions as $permissionType => $permissionsRec) {
-                    if ($permissionType=='read') {
-                        foreach ($permissionsRec as $accountType => $accountsList) {
-                            foreach ($accountsList as $idx => $userOrGroupID) {
-                                $un = $naUsername;
-                                if ($accountType == 'users') {
-                                    $adjustedUserOrGroupID = $db->translate_plainUserName_to_couchdbUserName($userOrGroupID);
-                                } else {
-                                    $adjustedUserOrGroupID = $db->translate_plainGroupName_to_couchdbGroupName($userOrGroupID);
+        if ($cdbFunctional1a) {
+            // check permissions
+            $hasPermission = false;
+            foreach ($permissions as $permissionType => $permissionsRec) {
+                if ($permissionType=='read') {
+                    foreach ($permissionsRec as $accountType => $accountsList) {
+                        foreach ($accountsList as $idx => $userOrGroupID) {
+                            $un = $naUsername;
+                            if ($accountType == 'users') {
+                                $adjustedUserOrGroupID = $db->translate_plainUserName_to_couchdbUserName($userOrGroupID);
+                            } else {
+                                $adjustedUserOrGroupID = $db->translate_plainGroupName_to_couchdbGroupName($userOrGroupID);
+                            }
+                            $adjustedUserOrGroupID = $userOrGroupID;
+
+
+                            if ($debug) { echo '<pre style="color:lime;background:blue;margin:10px;padding:5px;">t666c='; var_dump($accountType); var_dump ($_COOKIE); var_dump ($this->dbs->findConnection('couchdb')->username); echo '<br/>'.PHP_EOL; var_dump ($userOrGroupID); echo '<br/>$adjustedUserOrGroupID='; var_dump ($adjustedUserOrGroupID); echo '</pre>';}
+
+                            if ($accountType == 'roles') {
+                                //$adjustedUserOrGroupID = $db->translate_plainGroupName_to_couchdbGroupName($userOrGroupID);
+                                //if ($debug) { echo '$this->dbs->roles='; var_dump($this->dbs->roles); };
+                                if (is_string($this->dbs)) {
+                                    echo $fncn.' : WARNING : invalid database connection ($this->dbs="'.json_encode($this->dbs).'")- this database server, or even the entire webserver, has been hacked by hostiles.';
+                                    exit(); // or exit();
                                 }
-                                $adjustedUserOrGroupID = $userOrGroupID;
+                                $s = $this->dbs->findConnection('couchdb')->cdb->getSession();
+                                if ($debug) {
+                                    echo '<pre style="color:lime;background:blue;margin:10px;padding:5px;">t666d=$roles='; var_dump ($s); echo '</pre>';
 
-
-                                if ($debug) { echo '<pre style="color:lime;background:blue;margin:10px;padding:5px;">t666c='; var_dump($accountType); var_dump ($_COOKIE); var_dump ($this->dbs->findConnection('couchdb')->username); echo '<br/>'.PHP_EOL; var_dump ($userOrGroupID); echo '<br/>$adjustedUserOrGroupID='; var_dump ($adjustedUserOrGroupID); echo '</pre>';}
-
-                                if ($accountType == 'roles') {
-                                    //$adjustedUserOrGroupID = $db->translate_plainGroupName_to_couchdbGroupName($userOrGroupID);
-                                    //if ($debug) { echo '$this->dbs->roles='; var_dump($this->dbs->roles); };
-                                    if (is_string($this->dbs)) {
-                                        echo $fncn.' : WARNING : invalid database connection ($this->dbs="'.json_encode($this->dbs).'")- this database server, or even the entire webserver, has been hacked by hostiles.';
-                                        exit(); // or exit();
-                                    }
-                                    $s = $this->dbs->findConnection('couchdb')->cdb->getSession();
-                                    if ($debug) {
-                                        echo '<pre style="color:lime;background:blue;margin:10px;padding:5px;">t666d=$roles='; var_dump ($s); echo '</pre>';
-
-                                    }
-                                    if (!is_null($s->body->userCtx->roles))
-                                    foreach ($s->body->userCtx->roles
-                                        as $roleIdx => $groupID
-                                    ) {
-                                        if ($debug) { echo 't667A='; var_dump($groupID); var_dump ($adjustedUserOrGroupID);};
-                                        if ($adjustedUserOrGroupID==$groupID) {
-                                            $hasPermission = true;
-                                        }
+                                }
+                                if (!is_null($s->body->userCtx->roles))
+                                foreach ($s->body->userCtx->roles
+                                    as $roleIdx => $groupID
+                                ) {
+                                    if ($debug) { echo 't667A='; var_dump($groupID); var_dump ($adjustedUserOrGroupID);};
+                                    if ($adjustedUserOrGroupID==$groupID) {
+                                        $hasPermission = true;
                                     }
                                 }
-                                if ($accountType == 'users' && $un == $adjustedUserOrGroupID) {
-                                    $hasPermission = true;
-                                    if ($debug) { echo 't777 $username='.$un.PHP_EOL; }
-                                }
+                            }
+                            if ($accountType == 'users' && $un == $adjustedUserOrGroupID) {
+                                $hasPermission = true;
+                                if ($debug) { echo 't777 $username='.$un.PHP_EOL; }
                             }
                         }
                     }
                 }
-            } else {
-                return false;
-                //$hasPermission = true;
-                //if ($debug) { echo  '<h1 style="color:green;font-size:bold;">$hasPermission = true, because $cdbFunctional1a = false.</h1>'.PHP_EOL; }
             }
+        } else {
+            return false;
+            //$hasPermission = true;
+            //if ($debug) { echo  '<h1 style="color:green;font-size:bold;">$hasPermission = true, because $cdbFunctional1a = false.</h1>'.PHP_EOL; }
+        }
 
-            if (!$hasPermission) {
-                $msg = 'class.naContentManagementSystem.php::getPageCSS_specific() : !$hasPermission for username='.$un.' - aborting';
-                //if ($debug) trigger_error ($msg, E_USER_NOTICE);
-                if ($debug) echo $msg.'<br/>'.PHP_EOL;
+        if (!$hasPermission) {
+            $msg = 'class.naContentManagementSystem.php::getPageCSS_specific() : !$hasPermission for username='.$un.' - aborting';
+            //if ($debug) trigger_error ($msg, E_USER_NOTICE);
+            if ($debug) echo $msg.'<br/>'.PHP_EOL;
 
-                if ($debug) echo '</pre>';
-                return false;
-            }
+            if ($debug) echo '</pre>';
+            return false;
+        }
 
-            if (false) {
-                echo '<pre style="color:green">';
-                var_dump ($this->dbs->findConnection('couchdb'));
-                echo '</pre>';
-            }
+        if (false) {
+            echo '<pre style="color:green">';
+            var_dump ($this->dbs->findConnection('couchdb'));
+            echo '</pre>';
+        }
 
-            // try to fetch the requested cosmetics data
-            $dbName = $this->dbs->findConnection('couchdb')->dataSetName('themes');
-            try {
-                $this->dbs->findConnection('couchdb')->cdb->setDatabase($dbName, false);
-            } catch (Exception $e) {
-                if ($debug) { echo 'status : Failed : could not open database '.$dbName.'<br/>'.PHP_EOL; exit(); }
-            }
+        // try to fetch the requested cosmetics data
+        $dbName = $this->dbs->findConnection('couchdb')->dataSetName('themes');
+        try {
+            $this->dbs->findConnection('couchdb')->cdb->setDatabase($dbName, false);
+        } catch (Exception $e) {
+            if ($debug) { echo 'status : Failed : could not open database '.$dbName.'<br/>'.PHP_EOL; exit(); }
+        }
 
-            $sel = [];
-            if (array_key_exists('user', $selector)) $sel['user'] = $selector['user']; else $sel['user'] = [ '$exists' => false ];
-            if (array_key_exists('role', $selector)) $sel['role'] = $selector['role']; else $sel['role'] = [ '$exists' => false ];
-            if (array_key_exists('view', $selector)) $sel['view'] = $selector['view']; else $sel['view'] = [ '$exists' => false ];
-            if (array_key_exists('app', $selector)) $sel['app'] = $selector['app']; else $sel['app'] = [ '$exists' => false ];
-            if (array_key_exists('url', $selector)) $sel['url'] = $selector['url']; else $sel['url'] = [ '$exists' => false ];
-            if (array_key_exists('specificityName', $selector)) $sel['specificityName'] = $selector['specificityName'];
-            if (array_key_exists('theme', $selector)) $sel['theme'] = $selector['theme']; //else $sel['theme'] = [ '$exists' => false ];
-            if (array_key_exists('ip', $selector)) $sel['ip'] = $selector['ip']; else $sel['ip'] = [ '$exists' => false ];
-            global $naIP;
-            if (strpos($selector['specificityName'], 'on the client')!==false) {
-                $selector['ip'] = $naIP;
-                //$selector['ua'] = $_SERVER['HTTP_USER_AGENT'];
-            }
-            $selector['lastUsed'] = [
-                '$exists' => true
-            ];
-            if ($debug) { echo '<pre style="color:blue">$sel = '.json_encode ($sel, JSON_PRETTY_PRINT); echo '</pre>'; };
-            //array( 'url'=>$selector['url'], 'role'=>$selector['role'] ),//$selector,
+        $sel = [];
+        if (array_key_exists('user', $selector)) $sel['user'] = $selector['user']; else $sel['user'] = [ '$exists' => false ];
+        if (array_key_exists('role', $selector)) $sel['role'] = $selector['role']; else $sel['role'] = [ '$exists' => false ];
+        if (array_key_exists('view', $selector)) $sel['view'] = $selector['view']; else $sel['view'] = [ '$exists' => false ];
+        if (array_key_exists('app', $selector)) $sel['app'] = $selector['app']; else $sel['app'] = [ '$exists' => false ];
+        if (array_key_exists('url', $selector)) $sel['url'] = $selector['url']; else $sel['url'] = [ '$exists' => false ];
+        if (array_key_exists('specificityName', $selector)) $sel['specificityName'] = $selector['specificityName'];
+        if (array_key_exists('theme', $selector)) $sel['theme'] = $selector['theme']; //else $sel['theme'] = [ '$exists' => false ];
+        if (array_key_exists('ip', $selector)) $sel['ip'] = $selector['ip']; else $sel['ip'] = [ '$exists' => false ];
+        global $naIP;
+        if (strpos($selector['specificityName'], 'on the client')!==false) {
+            $selector['ip'] = $naIP;
+            //$selector['ua'] = $_SERVER['HTTP_USER_AGENT'];
+        }
+        $selector['lastUsed'] = [
+            '$exists' => true
+        ];
+        if ($debug) { echo '<pre style="color:blue">$sel = '.json_encode ($sel, JSON_PRETTY_PRINT); echo '</pre>'; };
+        //array( 'url'=>$selector['url'], 'role'=>$selector['role'] ),//$selector,
 
-            $findCommand = array (
-                'selector' => $sel,
-                'fields' => [ 'lastUsed', '_id', 'ip', 'user', 'view', 'role', 'theme', 'url', 'themeSettings', 'apps', 'background', 'backgroundSearchKey', 'textBackgroundOpacity', 'changeBackgroundsAutomatically', 'backgroundChange_hours', 'backgroundChange_minutes' ],
-                'sort' => [['lastUsed'=>'desc']],
-                'use_index' => '_design/ba8cf896bc63459689d9b5637bb39f47dca8298e'
-            );
+        $findCommand = array (
+            'selector' => $sel,
+            'fields' => [ 'lastUsed', '_id', 'ip', 'user', 'view', 'role', 'theme', 'url', 'themeSettings', 'apps', 'background', 'backgroundSearchKey', 'textBackgroundOpacity', 'changeBackgroundsAutomatically', 'backgroundChange_hours', 'backgroundChange_minutes' ],
+            'sort' => [['lastUsed'=>'desc']],
+            'use_index' => '_design/ba8cf896bc63459689d9b5637bb39f47dca8298e'
+        );
 
-            $findCommand = array (
-                'selector' => $sel,
-                'fields' => [ '_id', 'lastUsed' ],
-                'sort' => [['lastUsed'=>'asc']],
-                'use_index' => 'sortIndex_lastUsed'
-               // 'use_index' => 'primaryIndex'
-            );
-            $findCommand = array (
-                'selector' => $sel,
-                'fields' => [ 'lastUsed', '_id', 'theme', 'user', 'role', 'view', 'app', 'url', 'specificityName', 'ua', 'ip' ],
-                'sort' => [['lastUsed'=>'asc']],
-                //'use_index' => 'sortIndex_lastUsed'
-                'use_index' => '_design/5a5ca56d9824edad32284bf01bc7fb3838fa049c'
-                //'use_index' => '_design/ba8cf896bc63459689d9b5637bb39f47dca8298e'
-                //'use_index' => 'primaryIndex'
-            );
-            try {
-                $call = $this->dbs->findConnection('couchdb')->cdb->find ($findCommand);
-            } catch (Exception $e) {
-                $debug = true;
-                if ($debug)     {
-                    backtrace();
-                    echo '<pre>info : $findCommand2='; var_dump ($findCommand); var_dump ($this->dbs); echo '.<br/>'.PHP_EOL;
-                    if (isset($call) && is_object($call)) { echo 'info : $call='; var_dump ($call); echo '.</pre>'.PHP_EOL; }
-                    //exit;
-                };
+        $findCommand = array (
+            'selector' => $sel,
+            'fields' => [ '_id', 'lastUsed' ],
+            'sort' => [['lastUsed'=>'asc']],
+            'use_index' => 'sortIndex_lastUsed'
+            // 'use_index' => 'primaryIndex'
+        );
+        $findCommand = array (
+            'selector' => $sel,
+            'fields' => [ 'lastUsed', '_id', 'theme', 'user', 'role', 'view', 'app', 'url', 'specificityName', 'ua', 'ip' ],
+            'sort' => [['lastUsed'=>'asc']],
+            //'use_index' => 'sortIndex_lastUsed'
+            'use_index' => '_design/5a5ca56d9824edad32284bf01bc7fb3838fa049c'
+            //'use_index' => '_design/ba8cf896bc63459689d9b5637bb39f47dca8298e'
+            //'use_index' => 'primaryIndex'
+        );
+        try {
+            $call = $this->dbs->findConnection('couchdb')->cdb->find ($findCommand);
+        } catch (Exception $e) {
+            $debug = true;
+            if ($debug)     {
+                backtrace();
+                echo '<pre>info : $findCommand2='; var_dump ($findCommand); var_dump ($this->dbs); echo '.<br/>'.PHP_EOL;
+                if (isset($call) && is_object($call)) { echo 'info : $call='; var_dump ($call); echo '.</pre>'.PHP_EOL; }
+                //exit;
+            };
 
 
-                /*
-                if (isset($_COOKIE['PHPSESSID'])) { // or your session cookie name
-                    setcookie('PHPSESSID', '', [
-                        'expires' => time() - 3600, // past time
-                        'path' => '/',
-                        'domain' => '.nicer.app', // match the old domain to delete it properly
-                        'secure' => true,
-                        'httponly' => true,
-                        'samesite' => 'Lax'
-                    ]);
-                    unset($_COOKIE['PHPSESSID']);
-                }
-
-                global $naWebOS;
-                //echo $this->dbs->findConnection('couchdb')->translate_plainUserName_to_couchdbUserName('Guest'); exit();
-                unset ($_COOKIE['cdb_authSession_cookie']);
-                $co = [
-                    'expires' => time() + 604800,
+            /*
+            if (isset($_COOKIE['PHPSESSID'])) { // or your session cookie name
+                setcookie('PHPSESSID', '', [
+                    'expires' => time() - 3600, // past time
                     'path' => '/',
-                    'domain' => 'new.nicer.app'
-                ];
-                setcookie('cdb_authSession_cookie', '', $co);
-                setcookie('cdb_loginName', $this->dbs->findConnection('couchdb')->translate_plainUserName_to_couchdbUserName('Guest'), $co);
+                    'domain' => '.nicer.app', // match the old domain to delete it properly
+                    'secure' => true,
+                    'httponly' => true,
+                    'samesite' => 'Lax'
+                ]);
+                unset($_COOKIE['PHPSESSID']);
+            }
+
+            global $naWebOS;
+            //echo $this->dbs->findConnection('couchdb')->translate_plainUserName_to_couchdbUserName('Guest'); exit();
+            unset ($_COOKIE['cdb_authSession_cookie']);
+            $co = [
+                'expires' => time() + 604800,
+                'path' => '/',
+                'domain' => 'new.nicer.app'
+            ];
+            setcookie('cdb_authSession_cookie', '', $co);
+            setcookie('cdb_loginName', $this->dbs->findConnection('couchdb')->translate_plainUserName_to_couchdbUserName('Guest'), $co);
 //var_dump($_COOKIE);
 */
-               $msg = 'NicerAppWebOS FATAL ERROR : while trying to find in \''.$dbName.'\' as user \''.$this->dbs->findConnection('couchdb')->username.'\' : '.$e->getMessage();
-                echo $msg;
-                //$html = '<script type="text/javascript">var delete_cookie = function(name) { document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT;"; }; delete_cookie("cdb_authSession_cookie"); delete_cookie("cdb_loginName"); window.location.reload();</script>';
-                //echo $html;
-                exit();
+            $msg = 'NicerAppWebOS FATAL ERROR : while trying to find in \''.$dbName.'\' as user \''.$this->dbs->findConnection('couchdb')->username.'\' : '.$e->getMessage();
+            echo $msg;
+            //$html = '<script type="text/javascript">var delete_cookie = function(name) { document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT;"; }; delete_cookie("cdb_authSession_cookie"); delete_cookie("cdb_loginName"); window.location.reload();</script>';
+            //echo $html;
+            exit();
+        }
+        if ($debug)  {echo 'HTTP status==='.$call->headers->_HTTP->status.', count($call->body->docs)==='.count($call->body->docs).'!<br/>'; };
+
+        $hasRecord = false;
+        $rets = [];
+        if ($call->headers->_HTTP->status==='200') {
+
+            foreach ($call->body->docs as $idx => $d) {
+                $hasRecord = true;
+                //$debug = true;
+                if ($debug) { echo '$d='; var_dump ($d); }
+                $tn = ( isset($d->theme) ? $d->theme : 'default' );
+                $d2 = $this->dbs->findConnection('couchdb')->cdb->get($d->_id)->body;
+                //$d2 = &$d;
+                $ret = [
+                    $tn => [
+                        'dbID' => $d2->_id,
+                        'themeSettings' => json_decode(json_encode($d2->themeSettings), true),
+                        'apps' => json_decode(json_encode((property_exists($d2,'apps')?$d2->apps:[])), true),
+                        'background' => ( isset($d2->background) ? $d2->background : '' ),
+                        'backgroundSearchKey' => ( isset($d2->backgroundSearchKey) ? $d2->backgroundSearchKey : '' ),
+                        'textBackgroundOpacity' => ( isset($d2->textBackgroundOpacity) ? $d2->textBackgroundOpacity : ''),
+                        'changeBackgroundsAutomatically' => ( isset($d2->changeBackgroundsAutomatically)
+                            ? ($d2->changeBackgroundsAutomatically ? 'true' : 'false')
+                            : 'false'
+                        ),
+                        'backgroundChange_hours' => ( isset($d2->backgroundChange_hours) ? $d2->backgroundChange_hours : ''),
+                        'backgroundChange_minutes' => ( isset($d2->backgroundChange_minutes) ? $d2->backgroundChange_minutes : ''),
+                        'theme' => $tn
+                    ]
+                ];
+                if (isset($d2->user)) $ret[$tn]['user'] = $d2->user;
+                if (isset($d2->role)) $ret[$tn]['role'] = $d2->role;
+                if (isset($d2->url)) $ret[$tn]['url'] = $d2->url;
+                if (isset($d2->view)) $ret[$tn]['view'] = $d2->view;
+                if (isset($d2->app)) $ret[$tn]['app'] = $d2->app;
+                if (isset($d2->specificityName)) $ret[$tn]['specificityName'] = $d2->specificityName;
+                if (isset($tn)) $ret[$tn]['theme'] = $tn;
+
+                if ($debug) echo '</pre>';
+
+                $rets = array_merge ($rets, $ret);
+                //break;
+                //return json_decode(json_encode($ret),true);
             }
-            if ($debug)  {echo 'HTTP status==='.$call->headers->_HTTP->status.', count($call->body->docs)==='.count($call->body->docs).'!<br/>'; };
-
-            $hasRecord = false;
-            $rets = [];
-            if ($call->headers->_HTTP->status==='200') {
-
-                foreach ($call->body->docs as $idx => $d) {
-                    $hasRecord = true;
-                    //$debug = true;
-                    if ($debug) { echo '$d='; var_dump ($d); }
-                    $tn = ( isset($d->theme) ? $d->theme : 'default' );
-                    $d2 = $this->dbs->findConnection('couchdb')->cdb->get($d->_id)->body;
-                    //$d2 = &$d;
-                    $ret = [
-                        $tn => [
-                            'dbID' => $d2->_id,
-                            'themeSettings' => json_decode(json_encode($d2->themeSettings), true),
-                            'apps' => json_decode(json_encode((property_exists($d2,'apps')?$d2->apps:[])), true),
-                            'background' => ( isset($d2->background) ? $d2->background : '' ),
-                            'backgroundSearchKey' => ( isset($d2->backgroundSearchKey) ? $d2->backgroundSearchKey : '' ),
-                            'textBackgroundOpacity' => ( isset($d2->textBackgroundOpacity) ? $d2->textBackgroundOpacity : ''),
-                            'changeBackgroundsAutomatically' => ( isset($d2->changeBackgroundsAutomatically)
-                                ? ($d2->changeBackgroundsAutomatically ? 'true' : 'false')
-                                : 'false'
-                            ),
-                            'backgroundChange_hours' => ( isset($d2->backgroundChange_hours) ? $d2->backgroundChange_hours : ''),
-                            'backgroundChange_minutes' => ( isset($d2->backgroundChange_minutes) ? $d2->backgroundChange_minutes : ''),
-                            'theme' => $tn
-                        ]
-                    ];
-                    if (isset($d2->user)) $ret[$tn]['user'] = $d2->user;
-                    if (isset($d2->role)) $ret[$tn]['role'] = $d2->role;
-                    if (isset($d2->url)) $ret[$tn]['url'] = $d2->url;
-                    if (isset($d2->view)) $ret[$tn]['view'] = $d2->view;
-                    if (isset($d2->app)) $ret[$tn]['app'] = $d2->app;
-                    if (isset($d2->specificityName)) $ret[$tn]['specificityName'] = $d2->specificityName;
-                    if (isset($tn)) $ret[$tn]['theme'] = $tn;
-
-                    if ($debug) echo '</pre>';
-
-                    $rets = array_merge ($rets, $ret);
-                    //break;
-                    //return json_decode(json_encode($ret),true);
+            /* RETURN ALL THEMES, NOT JUST 1
+            if (count($rets)>0) {
+                if ($debug) {
+                    echo '<pre>info : $findCommand2='; var_dump ($findCommand); echo '.<br/>'.PHP_EOL;
+                    echo 'info : $rets='; var_dump ($rets); echo '.</pre>'.PHP_EOL;
+                    exit();
                 }
-                /* RETURN ALL THEMES, NOT JUST 1
-                if (count($rets)>0) {
-                    if ($debug) {
-                        echo '<pre>info : $findCommand2='; var_dump ($findCommand); echo '.<br/>'.PHP_EOL;
-                        echo 'info : $rets='; var_dump ($rets); echo '.</pre>'.PHP_EOL;
-                        exit();
-                    }
-                    return [
-                        'sel' => $sel,
-                        'themes' => $rets
-                    ];
-                }*/
-            }
-            if ($debug) echo '</pre>';
-        //}
+                return [
+                    'sel' => $sel,
+                    'themes' => $rets
+                ];
+            }*/
+        }
+        if ($debug) echo '</pre>';
         if ($hasRecord) {
             return [
                 'sel' => $selector, //sel, // doesn't get used. for logging purposes only - and (TODO) probably not set correctly.

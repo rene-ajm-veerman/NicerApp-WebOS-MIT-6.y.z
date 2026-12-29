@@ -12,7 +12,7 @@
  */
 
 require_once(realpath(dirname(__FILE__).'/../../NicerAppWebOS/boot.php')); // adjust path if needed
-global $naWebOS;
+global $naWebOS, $naUsername;
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -26,7 +26,7 @@ const YT_DAILY_LIMIT = 200;   // searches per day
 // ------------------------------------------------------------------
 // 1. Identify the requester
 // ------------------------------------------------------------------
-$loginName = $_SESSION['cdb_loginName'] ?? ($_COOKIE['cdb_loginName'] ?? 'Guest');
+$loginName = $naUsername;
 $loginName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $loginName); // safe filename
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';

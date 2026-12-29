@@ -156,16 +156,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         if (!el) return;
                         $(el).show();
 
-                        // after the new HTML is injected and before (or after) populateToolbarRightFromDom()
-                        // if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
-                        //     window.naVividMenuInstance.resetVisited();
-                        // }
-                        // or, if you keep a reference on the toolbar element itself:
-                        // const menuEl = document.querySelector('#siteToolbarRight .vividMenu, #siteToolbarRight');
-                        // if (menuEl && menuEl._vividMenu && typeof menuEl._vividMenu.resetVisited === 'function') {
-                        //     menuEl._vividMenu.resetVisited();
-                        // }
-
                         if (window.naVividMenuInstance && typeof window.naVividMenuInstance.markVisited === 'function') {
                             window.naVividMenuInstance.markVisited(li);
                         } else {

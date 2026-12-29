@@ -223,20 +223,14 @@ if (!isset($_SESSION) || !is_array($_SESSION) || !array_key_exists('selectors',$
 
         $permissions = $sel['permissions'];
         
-        global $naWebOS;
+        global $naWebOS, $naUsername;
 
         
         if ($useAdminLogin) {
             $hasPermission = true;
         } else {
 
-            $username100 =
-                (array_key_exists('cdb_loginName', $_SESSION)
-                    ? $_SESSION['cdb_loginName']
-                    : (array_key_exists('cdb_loginName', $_COOKIE)
-                        ? $_COOKIE['cdb_loginName']
-                        : 'Guest')
-            );
+            $username100 = $naUsername;
             $username100 = preg_replace ('/.*___(.*)/', '$1', $username100);
             //echo '<pre style="color:blue;">'; var_dump ($_SESSION); echo '</pre>'; exit();
             $username101 = $db->translate_plainUserName_to_couchdbUserName ($username100);

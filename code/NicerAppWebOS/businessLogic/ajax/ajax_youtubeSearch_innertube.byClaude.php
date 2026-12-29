@@ -67,7 +67,8 @@ function na_yt_couchCfg() {
 // ------------------------------------------------------------------
 // Requester identity + rate-limit storage (unchanged logic, now as functions)
 // ------------------------------------------------------------------
-$loginName = $_SESSION['cdb_loginName'] ?? ($_COOKIE['cdb_loginName'] ?? 'Guest');
+global $naWebOS, $naUsername;
+$loginName = $naUsername;
 $loginName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $loginName);
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';

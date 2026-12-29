@@ -11,7 +11,6 @@ global $naBypassMainErrorHandler; $naBypassMainErrorHandler = false;
 
 // Temporary: force clean admin login for db_init
 unset($_COOKIE['cdb_authSession_cookie']);
-unset($_COOKIE['cdb_loginName']);
 unset($_SESSION['cdb_authSession_cookie']);
 unset($_SESSION['cdb_loginName']);
 setcookie('cdb_authSession_cookie', '', time() - 3600, '/');

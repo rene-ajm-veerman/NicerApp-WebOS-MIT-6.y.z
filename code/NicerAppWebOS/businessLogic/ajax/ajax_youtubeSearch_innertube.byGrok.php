@@ -30,7 +30,8 @@ const YT_BURST_WINDOW = 60;   // seconds
 // ------------------------------------------------------------------
 // 1. Identify requester (same logic as before)
 // ------------------------------------------------------------------
-$loginName = $_SESSION['cdb_loginName'] ?? ($_COOKIE['cdb_loginName'] ?? 'Guest');
+global $naWebOS, $naUsername;
+$loginName = $naUsername;
 $loginName = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $loginName);
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';

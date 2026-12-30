@@ -1868,15 +1868,6 @@ class class_naComments {
         $cdba = $dba->cdb;
         $dbg = $naWebOS->dbs->findConnection('couchdb');
         $cdbg = $dbg->cdb;
-        //echo '<pre style="color:green;background:white;margin:10px;padding:10px;border-radius:10px">t4:'; var_dump($cdba); echo '</pre>'; //die;
-        // echo '<pre style="color:green;background:white;">t4A:';
-        // echo "\n--- session ---\n";
-        // var_dump($cdba->getSession());          // look at ->body->userCtx->name
-        // echo "\n--- class username ---\n";
-        // var_dump($dba->username);
-        global $naUsername;
-        $naUsername = $dbg->translate_couchdbUserName_to_plainUserName ($dbg->username);
-        // echo '</pre>';
         $dbName = '_users';
         try {
             $cdba->setDatabase($dbName, false);

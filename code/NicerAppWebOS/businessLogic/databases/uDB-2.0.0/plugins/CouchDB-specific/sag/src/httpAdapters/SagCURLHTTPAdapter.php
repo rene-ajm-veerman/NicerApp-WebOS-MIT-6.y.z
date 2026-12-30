@@ -72,12 +72,9 @@ class SagCURLHTTPAdapter extends SagHTTPAdapter {
     // cURL wants the headers as an array of strings, not an assoc array
     //if(is_array($reqHeaders) && sizeof($reqHeaders) > 0) {
       $opts[CURLOPT_HTTPHEADER] = array();
-
       if (
         is_array($_COOKIE)
         && array_key_exists('cdb_authSession_cookie',$_COOKIE)
-        && array_key_exists('cdb_loginName',$_COOKIE)
-        //&& strpos($_COOKIE['cdb_loginName'],'Administrator')===false
       ) {
         $opts[CURLOPT_HTTPHEADER][] = 'AuthSession: '.$_COOKIE['cdb_authSession_cookie'];
         $url2 = "{$this->proto}://{$this->host}:{$this->port}{$url}";

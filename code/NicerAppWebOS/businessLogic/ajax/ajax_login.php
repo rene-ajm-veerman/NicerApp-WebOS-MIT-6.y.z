@@ -40,13 +40,11 @@ try {
     if (count($output2[1])>0) {
         //echo '<pre>'; var_dump ($output2); echo '</pre>'.PHP_EOL;
         setcookie ('cdb_authSession_cookie', $output2[1][0], strtotime($output2[1][2]), '/', $naWebOS->domain);
-        setcookie ('cdb_loginName', $username, strtotime($output2[1][2]), '/', $naWebOS->domain);
-        $_SESSION['cdb_loginName'] = $username;
     } else {
         // failed; re-create user rec and try again
+
         //$xecA = 'curl -vD - -X POST https://'.$naWebOS->domain.'/NicerAppWebOS/businessLogic/ajax/ajax_register.php -d "loginName='.$username.'" -d "pw='.$_POST['pw'].'" -d "email=no-reply@hotmail.com"';
         //exec ($xecA, $outputA, $resultA);
-
         //echo '<pre>'; var_dump ($xecA); echo PHP_EOL; var_dump ($outputA); echo '</pre>';
 
         echo 'status : Failed.'.PHP_EOL;

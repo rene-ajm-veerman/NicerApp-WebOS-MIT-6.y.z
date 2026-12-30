@@ -927,13 +927,13 @@ class class_naComments {
         return
         //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
         $this->formatHeader($rootItemJSON)
-        . $loadMoreTop
+        //. $loadMoreTop
         . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 184px);">'
         .   '<div class="naComment_results">'
         .     $this->formatResults($results, $post)
         .   '</div>'
         . '</div>'
-        . $loadMoreBottom
+        //. $loadMoreBottom
         . $this->formatFooter()
         . '<span class="naComments_nextOlder" style="display:none">' . $nextOlder . '</span>';
     }
@@ -1231,7 +1231,10 @@ class class_naComments {
                 ).PHP_EOL;
 
             //echo '<pre style="color:yellow;background:purple;font-weight:bold;margin:10px;padding:10px;border-radius:10px">'; var_dump([$it['clientUsername'], $naUsername]); echo '</pre>';
-            if (array_key_exists('clientUsername',$it) && na_plainUsername_from_couchdbUsername($it['clientUsername'])==$naUsername) {
+            if (
+                array_key_exists('clientUsername',$it)
+                && na_plainUsername_from_couchdbUsername($it['clientUsername'])
+                    == na_plainUsername_from_couchdbUsername($naUsername)) {
                 /*$html .= $naWebOS->html_vividButton(
                 *                        1001, 'float:right',
                 *
@@ -1276,8 +1279,10 @@ class class_naComments {
                 }
                 $isOwner = (
                     array_key_exists('clientUsername', $it)
-                    && na_plainUsername_from_couchdbUsername($it['clientUsername']) == $naUsername
+                    && na_plainUsername_from_couchdbUsername($it['clientUsername'])
+                    === na_plainUsername_from_couchdbUsername($naUsername)
                 );
+                // var_dump($isOwner);exit; //returns true for my data.
                 $isAuth  = $t->userIsGovernmentAuthority();
 
                 if ($isOwner || $isAuth) {

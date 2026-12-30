@@ -1103,7 +1103,6 @@ class class_naComments {
         global $naIP;
         global $naWebOS;
         global $naUsername;
-        $naUsername = na_plainUsername_from_couchdbUsername($_COOKIE['cdb_loginName']);
         global $users;
 
         $h = (

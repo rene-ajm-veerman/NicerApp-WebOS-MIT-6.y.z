@@ -8,7 +8,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         author : 'Rene AJM Veerman and Grok.com',
         copyright : '(C) 2026 by Rene AJM Veerman, grok.com and claude.ai/chat',
         license : 'MIT',
-        version : '4.4.3'
+        version : '4.4.4'
     },
     settings : {
         initialized : false,
@@ -2391,7 +2391,10 @@ na.c.restoreVisitedState = function () {
     na.c.readNextOlder = function ($html) {
         const txt = $html.find('.naComments_nextOlder').text();
         na.c._nextOlder = txt === '' ? null : Number(txt);
-        if (na.c._nextOlder === 0) $('#siteComments .naComments_loadMore_top').hide();
+        if (na.c._nextOlder === 0) {
+            $('#siteComments .naComment_results_scroll').css({maxHeight:'calc(100% - '+(180-$('#siteComments .naComments_loadMore_top').height())+'px)'});
+            $('#siteComments .naComments_loadMore_top').hide();
+        }
     };
 
     // insert one fetched comment at its place in the thread

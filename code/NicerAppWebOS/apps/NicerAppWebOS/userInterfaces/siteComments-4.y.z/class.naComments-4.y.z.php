@@ -14,7 +14,7 @@
 
 class class_naComments {
     public $cn = 'class_naComments';
-    public $version = '4.4.3';
+    public $version = '4.4.4';
     public $themes = [
         'simple' => [
             'btnMainCommentAdd' => 'btnCssVividButton.greenBlue.png',
@@ -928,7 +928,7 @@ class class_naComments {
             //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
             $this->formatHeader($rootItemJSON)
             . $loadMoreTop
-            . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 184px);">'
+            . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 180px);">'
             .   '<div class="naComment_results">'
             .     $this->formatResults($results, $post)
             .   '</div>'

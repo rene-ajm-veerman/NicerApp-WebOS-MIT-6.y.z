@@ -8,7 +8,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         author : 'Rene AJM Veerman and Grok.com',
         copyright : '(C) 2026 by Rene AJM Veerman, grok.com and claude.ai/chat',
         license : 'MIT',
-        version : '4.4.3'
+        version : '4.4.4'
     },
     settings : {
         initialized : false,
@@ -156,16 +156,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         if (!el) return;
                         $(el).show();
 
-                        // after the new HTML is injected and before (or after) populateToolbarRightFromDom()
-                        // if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
-                        //     window.naVividMenuInstance.resetVisited();
-                        // }
-                        // or, if you keep a reference on the toolbar element itself:
-                        // const menuEl = document.querySelector('#siteToolbarRight .vividMenu, #siteToolbarRight');
-                        // if (menuEl && menuEl._vividMenu && typeof menuEl._vividMenu.resetVisited === 'function') {
-                        //     menuEl._vividMenu.resetVisited();
-                        // }
-
                         if (window.naVividMenuInstance && typeof window.naVividMenuInstance.markVisited === 'function') {
                             window.naVividMenuInstance.markVisited(li);
                         } else {
@@ -196,7 +186,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
                         setTimeout(function(sc,top){
                                 sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
-                        }, 2000, sc, top);
+                        }, 500, sc, top);
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
 
@@ -208,7 +198,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.c.refreshToolbar();
                     na.c.startPolling();
                     // wait for the initial scroll animation before adding older comments
-                    setTimeout(() => na.c.backfill(gen), 1200);
+                    setTimeout(() => na.c.backfill(gen), 2000);
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -600,7 +590,13 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         na.c._toolbarMeta = { cats: cats, hashes: hashes, mentions: mentions };
 
         var html = '<div class="naComments_toolbarPanel">';
-        html += '<h3 class="naComments_toolbarHeading">Categories</h3>';
+        html += '<div class="naComments_tabBar" role="tablist">';
+        [ ['naComments_catMenu', 'Categories'], ['naComments_hashMenu', 'Hashtags'],
+          ['naComments_mentionMenu', 'Mentions'], ['naComments_recentMenu', 'Recent'] ].forEach(function (t) {
+            html += '<div id="' + t[0] + '_tab" class="vividButton naComments_tab" theme="dark" role="tab" tabindex="0"'
+                 +  ' data-page="' + t[0] + '">' + t[1] + '</div>';
+        });
+        html += '</div>';
         html += '<ul class="naComments_catList vividMenu_mainUL" id="naComments_catMenu">';
 
         var catKeys = Object.keys(cats).sort();
@@ -622,7 +618,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         }
         html += '</ul>';
 
-        html += '<h3 class="naComments_toolbarHeading">Hashtags</h3>';
         html += '<ul class="naComments_hashList vividMenu_mainUL" id="naComments_hashMenu">';
 
         var hashKeys = Object.keys(hashes).sort();
@@ -645,7 +640,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         html += '</ul>';
 
         // flat list, newest first
-        html += '<h3 class="naComments_toolbarHeading">Mentions</h3>';
         html += '<ul class="naComments_mentionList vividMenu_mainUL" id="naComments_mentionMenu">';
         const mentionKeys = Object.keys(mentions).sort();
         if (!mentionKeys.length) html += '<li class="naComments_toolbarEmpty">(none loaded)</li>';
@@ -662,7 +656,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         html += '</ul>';
 
 
-        html += '<h3 class="naComments_toolbarHeading">Recent arrivals</h3>';
         html += '<ul class="naComments_recentList vividMenu_mainUL" id="naComments_recentMenu">';
         const recent = na.c._recent || [];
         if (!recent.length) html += '<li class="naComments_toolbarEmpty">(nothing new yet)</li>';
@@ -675,10 +668,13 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
         var $content = $('#siteToolbarRight .vividDialogContent').first();
         if ($content.length) {
-            $content.html(html);
+            const $panel = $content.find('.naComments_toolbarPanel');
+            if ($panel.length) $panel.replaceWith(html);
+            else if ($content.html().length < 50) $content.html(html);
         } else {
             $tb.html(html);
         }
+
 
         // Optional: if the full naVividMenu class is present, initialise the two lists
         // so they get the framework's visual treatment. Safe no-op when absent.
@@ -695,6 +691,91 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 }
             }
         } catch (e) { debugger; }
+
+        // must run after naVividMenu, which overwrites each list's className
+        // Categories on page load; later rebuilds keep the visitor's choice
+        na.c.initToolbarTabs();
+    },
+
+    initToolbarTabs : function () {
+        const panel = document.querySelector('#siteToolbarRight .naComments_toolbarPanel');
+        if (!panel) return;
+
+        panel.querySelectorAll('.naComments_tab').forEach(function (tab) {
+            if (typeof vividUserInterface_2D_button === 'function') {
+                na.site.c.buttons['#' + tab.id] = new vividUserInterface_2D_button(tab);
+            }
+            $(tab).off('.naTab')
+                .on('click.naTab', function (event) {
+                    na.c.onclick_toolbarButton($.extend(true, {}, event), this.innerHTML);
+                })
+                .on('keydown.naTab', function (event) {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    na.c.onclick_toolbarButton($.extend(true, {}, event), this.innerHTML);
+                });
+        });
+
+        // keep the open menu at full height when the toolbar is resized or slides in
+        const tb = document.querySelector('#siteToolbarRight');
+        if (!na.c._toolbarResizer && window.ResizeObserver) {
+            na.c._toolbarResizer = new ResizeObserver(() => na.c.fitToolbarMenu());
+            na.c._toolbarResizer.observe(tb);
+        }
+
+        na.c.showToolbarTab(na.c._activeTab || 'naComments_catMenu');
+    },
+
+    // button label => the vividMenu it is tied to
+    toolbarMenus : {
+        Categories : 'naComments_catMenu',
+        Hashtags : 'naComments_hashMenu',
+        Mentions : 'naComments_mentionMenu',
+        Recent : 'naComments_recentMenu'
+    },
+
+    /**
+     * Shared handler for all toolbar buttons.
+     * @param {Object} event  jQuery clone of the event object
+     * @param {string} label  innerHTML of the button
+     */
+    onclick_toolbarButton : function (event, label) {
+        const pageID = na.c.toolbarMenus[label.trim()];
+        if (pageID) na.c.showToolbarTab(pageID);
+    },
+
+    // give the open menu all the height that's left inside #siteToolbarRight
+    fitToolbarMenu : function () {
+        const tb = document.querySelector('#siteToolbarRight');
+        const ul = tb && tb.querySelector('.naComments_toolbarPanel > ul:not(.naComments_tabPageHidden)');
+        if (!ul) return;
+        const h = Math.floor(tb.getBoundingClientRect().bottom - ul.getBoundingClientRect().top - 10);
+        if (h <= 0) return;
+        ul.style.setProperty('height', h + 'px', 'important');
+        ul.style.setProperty('max-height', h + 'px', 'important');
+    },
+
+    showToolbarTab : function (pageID) {
+        const panel = document.querySelector('#siteToolbarRight .naComments_toolbarPanel');
+        if (!panel) return;
+        if (!panel.querySelector('[data-page="' + pageID + '"]')) pageID = 'naComments_catMenu';
+
+        na.c._activeTab = pageID;
+
+        panel.querySelectorAll('.naComments_tab').forEach(function (tab) {
+            const on = tab.dataset.page === pageID;
+            tab.classList.toggle('naComments_tabActive', on);
+            tab.setAttribute('aria-selected', on);
+        });
+        panel.querySelectorAll(':scope > ul').forEach(function (ul) {
+            ul.classList.toggle('naComments_tabPageHidden', ul.id !== pageID);
+        });
+        // close any submenu left open on the page we're leaving
+        $('.naComments_toolbarSubmenu', panel).css('display', 'none').removeClass('naComments_toolbarSubmenuVisible');
+
+        na.c.fitToolbarMenu();
+        const menu = document.getElementById(pageID);
+        if (menu) menu.scrollIntoView({ block : 'nearest' });
     },
 
     /**
@@ -704,7 +785,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     toolbarItemMouseOver : function (el, event) {
         if (!el) return;
         $('#siteComments').css({width:$(window).width()/4});
-        na.desktop.resize();
         clearTimeout(el._naHideTimer);
         el._naHideTimer = null;
 
@@ -1361,7 +1441,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 editorEl.mediaFiles = [];
                 $('#naCommentMediaBadge').text('').hide();
                 $('#naCommentPhotoAlbumDialog').remove();
-                na.c.onclick_btnPostComment_afterDataTransfer(data);
+                na.c.onclick_btnPostComment_afterDataTransfer(data, isEdit ? rec.id : null);
             },
             error : function (xhr, ts, errorThrown) {
                 na.site.ajaxFail('na.comments.onclick_btnPostComment : ' + errorThrown);
@@ -1378,7 +1458,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         }
     },
 
-    onclick_btnPostComment_afterDataTransfer(data) {
+    onclick_btnPostComment_afterDataTransfer(data, editedId) {
         // try {
         //     var json = JSON.parse(data);
         //     $('.naComment_results').prepend(json.resultHTML);
@@ -1386,7 +1466,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         // } catch (err) {
         //     na.site.ajaxFail (err.message);
         // };
-        na.comments.onreload();
+        if (editedId) na.c.refreshComment(editedId);
+        else na.comments.onreload();
 
         $('#siteCommentsEditor').animate({
             top : ($(window).height()/2)-5,
@@ -1803,10 +1884,11 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         na.c._catDlg.current = json.current || [];
                         na.c.updateCategoryButtonStates();
                         // refresh history list quickly
-                        na.c.onreload();
-                        na.c.openCategoriesDialog({
-                            currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
-                            || dlg.$entry[0]
+                        na.c.refreshComment(dlg.commentId).then(function (el) {
+                            // reopen only if the dialog wasn't closed or moved on meanwhile
+                            if (el && na.c._catDlg === dlg && $('#naCategoriesDialog').length) {
+                                na.c.openCategoriesDialog({ currentTarget : el });
+                            }
                         });
                     } else {
                         alert(json.error || json.errorHTML || 'Add failed');
@@ -1843,10 +1925,11 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
                     if (json.ok) {
                         na.c._catDlg.current = json.current || [];
-                        na.c.onreload();
-                        na.c.openCategoriesDialog({
-                            currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
-                            || dlg.$entry[0]
+                        na.c.refreshComment(dlg.commentId).then(function (el) {
+                            // reopen only if the dialog wasn't closed or moved on meanwhile
+                            if (el && na.c._catDlg === dlg && $('#naCategoriesDialog').length) {
+                                na.c.openCategoriesDialog({ currentTarget : el });
+                            }
                         });
                     } else {
                         alert(json.error || json.errorHTML || 'Remove failed');
@@ -1962,6 +2045,145 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+};
+
+na.c.onclick_btnCommentAdminUI = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const $entry = $(e.target).closest('.naComment_entry');
+    const id = $entry.find('.naComment_id').first().text().trim();
+    if (!id) return;
+
+    const base = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/';
+    const pageUrl = location.href.replace(/#.*$/, '').replace(location.search, '') + location.search;
+    const esc = na.c.escapeHtml;
+
+    const btn = (act, label, bg) => '<button type="button" data-act="' + act + '" style="background:' + (bg || '#2980b9')
+        + ';color:#fff;border:0;border-radius:8px;padding:7px 12px;margin:4px 6px 4px 0;cursor:pointer;font-weight:600">' + label + '</button>';
+    const section = (title, body, open) => '<details' + (open ? ' open' : '') + ' style="margin-bottom:10px;border:1px solid #445;border-radius:10px;padding:10px">'
+        + '<summary style="cursor:pointer;font-weight:700">' + title + '</summary><div style="margin-top:10px">' + body + '</div></details>';
+    const field = 'style="width:100%;box-sizing:border-box;padding:7px;margin:3px 0 8px;border-radius:8px;border:1px solid #445;background:#0f0f1a;color:#eee"';
+
+    $('#naAdminDialog').remove();
+    const $dlg = $(
+        '<div id="naAdminDialog" class="vividDialogPopup" style="position:fixed;inset:0;z-index:1000002;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box">'
+        + '<div class="vividDialogContent vividScrollpane" style="background:#1a1a2e;color:#eee;width:min(640px,96vw);max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Government authority tools</b>' + btn('close', 'Close', '#c0392b') + '</div>'
+        + '<div style="opacity:.7;margin-bottom:8px">Comment <code>' + esc(id) + '</code></div>'
+        + '<div class="naAdmMsg" role="status" style="min-height:1.4em;margin-bottom:8px"></div>'
+        + section('Visibility',
+            '<label>Reason (shown to the author)<textarea name="reason" rows="2" ' + field + '></textarea></label>'
+            + '<label>Internal note (authorities only)<textarea name="note" rows="2" ' + field + '></textarea></label>'
+            + '<label><input type="checkbox" name="canUnhide"> Author may unhide</label><br>'
+            + btn('authorityHide', 'Hide by authority', '#c0392b') + btn('toggleHidden', 'Toggle hidden', '#7f8c8d'), true)
+        + section('Categories',
+            '<label><input type="checkbox" name="thisUrl" checked> Only categories of this page</label>'
+            + '<select name="category" ' + field + '></select>'
+            + btn('addCat', 'Add comment') + btn('removeCat', 'Remove comment') + btn('hideCat', 'Hide / show category', '#7f8c8d')
+            + '<input name="newCat" placeholder="New category name" ' + field + '>' + btn('createCat', 'Create category', '#27ae60'))
+        + section('Audit history of this comment',
+            btn('history', 'Load history') + btn('exportJson', 'Export JSON', '#27ae60') + btn('exportCsv', 'Export CSV', '#27ae60')
+            + '<div class="naAdmHistory"></div>')
+        + section('Bulk audit export (all comments)',
+            '<label>From<input type="datetime-local" name="from" ' + field + '></label>'
+            + '<label>To<input type="datetime-local" name="to" ' + field + '></label>'
+            + '<label>Type<select name="type" ' + field + '><option value="all">All</option><option value="content-edit-point">Content</option><option value="meta-edit-point">Meta</option></select></label>'
+            + '<label>Action<select name="action" ' + field + '><option value="">Any</option><option>create</option><option>edit</option><option>hide</option><option>unhide</option><option>delete</option><option>authority-hide</option><option>view</option><option>export</option></select></label>'
+            + '<label>Max records (up to 5000)<input type="number" name="limit" value="1000" min="1" max="5000" ' + field + '></label>'
+            + btn('bulkJson', 'Export JSON', '#27ae60') + btn('bulkCsv', 'Export CSV', '#27ae60'))
+        + '</div></div>'
+    ).appendTo('body');
+
+    const val = name => $dlg.find('[name="' + name + '"]').val().trim();
+    const say = (text, bad) => $dlg.find('.naAdmMsg').text(text).css('color', bad ? '#f88' : '#8f8');
+
+    // every endpoint answers with JSON; errors arrive as .error or .errorHTML
+    const call = function (file, data, done) {
+        say('Working…');
+        $.ajax({ type : 'POST', url : base + file, data : data }).done(function (raw) {
+            let res;
+            try { res = typeof raw === 'string' ? JSON.parse(raw) : raw; }
+            catch (err) { return say('Unexpected server response', true); }
+            if (!res.ok) return say(res.error || res.errorHTML || 'Request failed', true);
+            say('Done');
+            done(res);
+        }).fail((xhr, ts, err) => say('Network error: ' + err, true));
+    };
+
+    const loadCategories = function () {
+        call('ajax_listCategories.php', { url : pageUrl, commentId : id, onlyThisUrl : $dlg.find('[name="thisUrl"]').prop('checked') ? '1' : '0' }, function (res) {
+            const current = res.current || [];
+            const keep = val('category') || '';
+            const $sel = $dlg.find('[name="category"]').empty();
+            (res.categories || []).forEach(c => $sel.append($('<option>').val(c._id).text(
+                c.name + (c.hidden ? ' [hidden]' : '') + (current.includes(c._id) ? ' ● currently in' : ''))));
+            if ($sel.find('option').filter((i, o) => o.value === keep).length) $sel.val(keep);
+            say('');
+        });
+    };
+
+    const changeCategory = function (file, withComment) {
+        const categoryId = $dlg.find('[name="category"]').val();
+        if (!categoryId) return say('Select a category first', true);
+        call(file, withComment ? { commentId : id, categoryId : categoryId } : { categoryId : categoryId }, function () {
+            loadCategories();
+            if (withComment) na.c.refreshComment(id);
+            else na.comments.onreload();   // hiding a category touches many comments
+        });
+    };
+
+    const bulk = function (format) {
+        const ts = name => val(name) ? Math.floor(new Date(val(name)).getTime() / 1000) : '';
+        const q = { format : format, type : val('type'), limit : val('limit'), from : ts('from') || 1 };
+        if (ts('to')) q.to = ts('to');
+        if (val('action')) q.action = val('action');
+        window.open(base + 'ajax_exportHistory.php?' + $.param(q), '_blank');
+    };
+
+    const actions = {
+        close : () => $dlg.remove(),
+        authorityHide : function () {
+            if (!val('reason')) return say('A reason is required', true);
+            call('ajax_authorityHide.php', {
+                id : id, reason : val('reason'), internalNote : val('note'),
+                authorCanUnhide : $dlg.find('[name="canUnhide"]').prop('checked') ? 1 : 0
+            }, () => na.comments.onreload());
+        },
+        toggleHidden : () => call('ajax_toggleHiddenComment.php', { id : id }, function (res) {
+            say(res.hidden ? 'Comment is now hidden' : 'Comment is now visible');
+            na.comments.onreload();
+        }),
+        addCat : () => changeCategory('ajax_addCommentToCategory.php', true),
+        removeCat : () => changeCategory('ajax_removeCommentFromCategory.php', true),
+        hideCat : () => changeCategory('ajax_toggleCategoryHidden.php', false),
+        createCat : function () {
+            if (!val('newCat')) return say('Enter a category name', true);
+            call('ajax_createCategory.php', { url : pageUrl, name : val('newCat') }, function () {
+                $dlg.find('[name="newCat"]').val('');
+                loadCategories();
+            });
+        },
+        history : () => call('ajax_getHistory.php', { id : id }, function (res) {
+            // snapshots are shown as escaped text, so stored HTML can't run in an authority's session
+            $dlg.find('.naAdmHistory').html((res.history || []).map(h =>
+                '<div style="border:1px solid #3498db;border-radius:8px;padding:8px;margin-top:8px">'
+                + '<b>' + esc(h.action) + '</b> · ' + esc(h.historyDatetimeStr) + '<br>'
+                + esc(h.historyBy || 'unknown') + ' · IP ' + esc(h.historyIP || '—')
+                + '<pre style="white-space:pre-wrap;max-height:160px;overflow:auto">'
+                + esc(h.snapshot && h.snapshot.msgHTML ? h.snapshot.msgHTML : JSON.stringify(h.meta || {}, null, 2))
+                + '</pre></div>'
+            ).join('') || '<p>No history records yet.</p>');
+        }),
+        exportJson : () => na.c.exportHistory(id, 'json'),
+        exportCsv : () => na.c.exportHistory(id, 'csv'),
+        bulkJson : () => bulk('json'),
+        bulkCsv : () => bulk('csv')
+    };
+
+    $dlg.on('click', '[data-act]', function () { actions[this.dataset.act](); });
+    $dlg.on('change', '[name="thisUrl"]', loadCategories);
+    loadCategories();
 };
 
 // ------------------------------------------------------------------
@@ -2143,7 +2365,8 @@ na.c.restoreVisitedState = function () {
 
     // capture phase, so stopPropagation() in other handlers can't block saving
     document.addEventListener('click', function (e) {
-        const li = e.target.closest('#siteToolbarRight .naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
+        //const li = e.target.closest('#siteToolbarRight .naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
+        const li = e.target.closest('.naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
         if (!li) return;
         if (li.dataset.commentId) na.c.markItemVisitedPersistent(li.dataset.commentId);
         setTimeout(na.c.restoreVisitedState, 0);
@@ -2168,7 +2391,10 @@ na.c.restoreVisitedState = function () {
     na.c.readNextOlder = function ($html) {
         const txt = $html.find('.naComments_nextOlder').text();
         na.c._nextOlder = txt === '' ? null : Number(txt);
-        if (na.c._nextOlder === 0) $('#siteComments .naComments_loadMore_top').hide();
+        if (na.c._nextOlder === 0) {
+            $('#siteComments .naComment_results_scroll').css({maxHeight:'calc(100% - '+(180-$('#siteComments .naComments_loadMore_top').height())+'px)'});
+            $('#siteComments .naComments_loadMore_top').hide();
+        }
     };
 
     // insert one fetched comment at its place in the thread
@@ -2317,3 +2543,34 @@ na.c.restoreVisitedState = function () {
 
 na.c.s = na.c.settings;
 na.c.s.c = na.c.s.current;
+
+/**
+ * Re-render one comment in place, leaving the rest of the list and the scroll position alone.
+ * Resolves with the new .naComment_entry, or null if it had to reload everything.
+ */
+na.c.refreshComment = async function (id) {
+    const domID = 'naComment_' + id;
+    const old = document.getElementById(domID);
+    const ts = old ? na.c.tsOf(old) : 0;
+
+    if (ts) try {
+        const html = await na.c.fetchRange(ts - 1, ts + 1);
+        const fresh = $('<div>').append($.parseHTML(html)).find('.naComment_entry')
+            .toArray().find(el => el.id === domID);
+        const current = document.getElementById(domID);
+        if (fresh && current) {
+            fresh.style.display = current.style.display;
+            current.replaceWith(fresh);
+            na.c.onload({ merge : true });   // indentation and reply counts
+            na.site.startUIvisuals();
+            na.site.startTooltips();
+            na.c.refreshToolbar();           // category and hashtag counts
+            return fresh;
+        }
+    } catch (e) {
+        console.warn('na.c.refreshComment failed', e);
+    }
+
+    na.comments.onreload();
+    return null;
+};

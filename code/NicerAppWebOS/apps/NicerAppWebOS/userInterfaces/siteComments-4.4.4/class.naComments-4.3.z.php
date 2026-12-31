@@ -4,7 +4,6 @@
 
 class class_naComments {
     public $cn = 'class_naComments';
-    public $version = '4.4.3';
     public $themes = [
         'simple' => [
             'btnMainCommentAdd' => 'btnCssVividButton.greenBlue.png',
@@ -835,41 +834,6 @@ class class_naComments {
 
             $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
         }
-        // a date window must include the parents of its replies, or those replies are not printed
-        $byId = array_column($results, null, '_id');
-        $tried = [];
-        do {
-            $missing = [];
-            foreach ($byId as $r) {
-                $pid = $r['parentID'] ?? '#';
-                if ($pid && $pid !== '#' && !isset($byId[$pid]) && !isset($tried[$pid])) $missing[$pid] = $tried[$pid] = true;
-            }
-            if ($missing) {
-                $call = $cdb->find([
-                    'selector' => ['_id' => ['$in' => array_map('strval', array_keys($missing))], 'rootItemJSON' => $rootItemJSON],
-                    'fields'   => $fields,
-                    'limit'    => count($missing)
-                ]);
-                foreach ($this->transformResults_findCommand($call) as $r) $byId[$r['_id']] = $r;
-            }
-        } while ($missing);
-        $results = array_values($byId);
-        usort($results, function ($a, $b) { return ($a['clientDatetime'] ?? 0) <=> ($b['clientDatetime'] ?? 0); });
-
-        // newest comment older than this window (0 = none), so the client can skip empty periods
-        $nextOlder = 0;
-        if ($dateFrom !== null) {
-            $call = $cdb->find([
-                'selector'  => ['rootItemJSON' => $rootItemJSON, 'clientDatetime' => ['$lt' => $dateFrom]],
-                'fields'    => ['clientDatetime'],
-                'sort'      => [['clientDatetime' => 'desc']],
-                'limit'     => 1,
-                'use_index' => 'by_clientDatetime'
-            ]);
-            $older = $this->transformResults_findCommand($call);
-            if ($older) $nextOlder = (int)$older[0]['clientDatetime'];
-        }
-
         $this->applyHiddenCategories($results, $cdb);
         //exit();
 
@@ -919,8 +883,7 @@ class class_naComments {
         .   '</div>'
         . '</div>'
         . $loadMoreBottom
-        . $this->formatFooter()
-        . '<span class="naComments_nextOlder" style="display:none">' . $nextOlder . '</span>';
+        . $this->formatFooter();
     }
 
     public function transformResults_findCommand ($call) {
@@ -1000,21 +963,6 @@ class class_naComments {
                                      'btnCssVividButton.yellow1a.png',
                                      'calendar.png',
                                      '', '', '', ''
-        ).PHP_EOL
-        .$naWebOS->html_vividButton (
-            1000, 'float:right',
-            'btnResetVisited',
-            'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-            '',
-            'na.c.clearVisitedForCurrentPage(); if (window.naVividMenuInstance) window.naVividMenuInstance.resetVisited(); na.c.populateToolbarRightFromDom(); // rebuild clean',
-            '',
-            '',
-            1001, 'Reset visited',
-            'btnCssVividButton_outerBorder.png',
-            'btnCssVividButton.png',
-            'btnCssVividButton.purple1a.png',
-            'btnRefresh.png',
-            '', '', '', ''
         ).PHP_EOL
         .'</div>'.PHP_EOL;
         return $html;
@@ -1155,7 +1103,6 @@ class class_naComments {
         global $naIP;
         global $naWebOS;
         global $naUsername;
-        $naUsername = na_plainUsername_from_couchdbUsername($_COOKIE['cdb_loginName']);
         global $users;
 
         $h = (

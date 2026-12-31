@@ -27,7 +27,7 @@ $(function () {
 
     function renderHistory () {
         const $list = $('#naHistoryList').empty();
-        [...visited].reverse().forEach(function ([id, v]) {
+        [...visited].forEach(function ([id, v]) {
             $('<div class="naComments_toolbarSubItem">').attr('data-comment-id', id).toggleClass('sel', id === selected).append(
                 $('<span class="naComments_subPoster">').text(v.name),
                 $('<span class="naComments_subAgo">').html(na.c.relativeTimeAgo(v.ts))
@@ -55,6 +55,7 @@ $(function () {
 
     function render (videos) {
         const $list = $('#naAudioList');
+
         videos.forEach(function (v) {
             if (document.getElementById('naVideo_' + v._id)) return;
             const $v = $('<div class="naVideo">').attr('id', 'naVideo_' + v._id);
@@ -67,6 +68,8 @@ $(function () {
             if (v.description) $v.append($('<details>').append($('<summary>').text('Description'), $('<p>').text(v.description)));
             $list.append($v);
         });
+
+        //na.m.loginInfo('html',$list);
     }
 
     function sync () {
@@ -80,7 +83,8 @@ $(function () {
             render(res.videos || []);
             if (res.remaining > 0) return sync();
             $('#naAudioStatus').text($('.naVideo').length ? '' : 'No videos found.');
-        }).fail(function () {
+        }).fail(function (e) {
+            debugger;
             busy = false;
             $('#naAudioStatus').text('Could not load videos. Click the Audio tab to retry.');
         });
@@ -91,7 +95,7 @@ $(function () {
         if (!$tb.children('.vividDialogContent').length) return;
         clearInterval(wait);
         const $tabs = $('<div id="naTabs"><button type="button" class="sel">Comments</button><button type="button">Audio</button><button type="button">History</button></div>');
-        $tb.addClass('naTabbed').append($tabs, '<div id="naAudio"><div id="naAudioStatus"></div><div id="naAudioList"></div></div>',
+        $tb.addClass('naTabbed').append($tabs, '<div id="naAudio" class="vividScrollpane"><div id="naAudioStatus"></div><div id="naAudioList"></div></div>',
             '<div id="naHistory"><button type="button" id="naHistoryClear">Clear list</button><div id="naHistoryList"></div></div>');
         $('#naHistoryList').on('click', '.naComments_toolbarSubItem', function () {
             selected = this.getAttribute('data-comment-id');

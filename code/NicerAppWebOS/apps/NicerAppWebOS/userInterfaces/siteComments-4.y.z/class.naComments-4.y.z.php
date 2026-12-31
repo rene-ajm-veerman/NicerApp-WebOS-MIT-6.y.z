@@ -927,13 +927,13 @@ class class_naComments {
             return
             //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
             $this->formatHeader($rootItemJSON)
-            //. $loadMoreTop
+            . $loadMoreTop
             . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 184px);">'
             .   '<div class="naComment_results">'
             .     $this->formatResults($results, $post)
             .   '</div>'
             . '</div>'
-            //. $loadMoreBottom
+            . $loadMoreBottom
             . $this->formatFooter()
             . '<span class="naComments_nextOlder" style="display:none">' . $nextOlder . '</span>';
     }

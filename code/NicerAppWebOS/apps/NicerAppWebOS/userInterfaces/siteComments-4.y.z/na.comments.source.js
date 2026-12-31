@@ -771,7 +771,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             ul.classList.toggle('naComments_tabPageHidden', ul.id !== pageID);
         });
         // close any submenu left open on the page we're leaving
-        $('.naComments_toolbarSubmenu', panel).css('display', 'none').removeClass('naComments_toolbarSubmenuVisible');
+        $('.naComments_toolbarSubmenu', panel).css('display', 'none').removeClass('naComments_toolbarSubmenuVisible').addClass('vividScrollpane');
 
         na.c.fitToolbarMenu();
         const menu = document.getElementById(pageID);

@@ -1441,7 +1441,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 editorEl.mediaFiles = [];
                 $('#naCommentMediaBadge').text('').hide();
                 $('#naCommentPhotoAlbumDialog').remove();
-                na.c.onclick_btnPostComment_afterDataTransfer(data);
+                na.c.onclick_btnPostComment_afterDataTransfer(data, isEdit ? rec.id : null);
             },
             error : function (xhr, ts, errorThrown) {
                 na.site.ajaxFail('na.comments.onclick_btnPostComment : ' + errorThrown);
@@ -1458,7 +1458,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         }
     },
 
-    onclick_btnPostComment_afterDataTransfer(data) {
+    onclick_btnPostComment_afterDataTransfer(data, editedId) {
         // try {
         //     var json = JSON.parse(data);
         //     $('.naComment_results').prepend(json.resultHTML);
@@ -1466,7 +1466,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         // } catch (err) {
         //     na.site.ajaxFail (err.message);
         // };
-        na.comments.onreload();
+        if (editedId) na.c.refreshComment(editedId);
+        else na.comments.onreload();
 
         $('#siteCommentsEditor').animate({
             top : ($(window).height()/2)-5,
@@ -1883,10 +1884,11 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         na.c._catDlg.current = json.current || [];
                         na.c.updateCategoryButtonStates();
                         // refresh history list quickly
-                        na.c.onreload();
-                        na.c.openCategoriesDialog({
-                            currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
-                            || dlg.$entry[0]
+                        na.c.refreshComment(dlg.commentId).then(function (el) {
+                            // reopen only if the dialog wasn't closed or moved on meanwhile
+                            if (el && na.c._catDlg === dlg && $('#naCategoriesDialog').length) {
+                                na.c.openCategoriesDialog({ currentTarget : el });
+                            }
                         });
                     } else {
                         alert(json.error || json.errorHTML || 'Add failed');
@@ -1923,10 +1925,11 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
                     if (json.ok) {
                         na.c._catDlg.current = json.current || [];
-                        na.c.onreload();
-                        na.c.openCategoriesDialog({
-                            currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
-                            || dlg.$entry[0]
+                        na.c.refreshComment(dlg.commentId).then(function (el) {
+                            // reopen only if the dialog wasn't closed or moved on meanwhile
+                            if (el && na.c._catDlg === dlg && $('#naCategoriesDialog').length) {
+                                na.c.openCategoriesDialog({ currentTarget : el });
+                            }
                         });
                     } else {
                         alert(json.error || json.errorHTML || 'Remove failed');
@@ -2125,7 +2128,8 @@ na.c.onclick_btnCommentAdminUI = function (e) {
         if (!categoryId) return say('Select a category first', true);
         call(file, withComment ? { commentId : id, categoryId : categoryId } : { categoryId : categoryId }, function () {
             loadCategories();
-            na.comments.onreload();
+            if (withComment) na.c.refreshComment(id);
+            else na.comments.onreload();   // hiding a category touches many comments
         });
     };
 
@@ -2536,3 +2540,34 @@ na.c.restoreVisitedState = function () {
 
 na.c.s = na.c.settings;
 na.c.s.c = na.c.s.current;
+
+/**
+ * Re-render one comment in place, leaving the rest of the list and the scroll position alone.
+ * Resolves with the new .naComment_entry, or null if it had to reload everything.
+ */
+na.c.refreshComment = async function (id) {
+    const domID = 'naComment_' + id;
+    const old = document.getElementById(domID);
+    const ts = old ? na.c.tsOf(old) : 0;
+
+    if (ts) try {
+        const html = await na.c.fetchRange(ts - 1, ts + 1);
+        const fresh = $('<div>').append($.parseHTML(html)).find('.naComment_entry')
+            .toArray().find(el => el.id === domID);
+        const current = document.getElementById(domID);
+        if (fresh && current) {
+            fresh.style.display = current.style.display;
+            current.replaceWith(fresh);
+            na.c.onload({ merge : true });   // indentation and reply counts
+            na.site.startUIvisuals();
+            na.site.startTooltips();
+            na.c.refreshToolbar();           // category and hashtag counts
+            return fresh;
+        }
+    } catch (e) {
+        console.warn('na.c.refreshComment failed', e);
+    }
+
+    na.comments.onreload();
+    return null;
+};

@@ -3,13 +3,13 @@
 // License : https://opensource.org/license/mit
 
 /*
- read -rsp 'Existing admin password: ' PW; echo
- read -rsp 'Password for said_by___Justice: ' NEWPW; echo
-
- jq -n --arg p "$NEWPW" '$p' \
- | curl -sS -u "said_by___Rene__AJM__Veerman:$PW" -X PUT \
- http://127.0.0.1:5984/_node/_local/_config/admins/said_by___Justice \
- -H 'Content-Type: application/json' -d @-
+ * read -rsp 'Existing admin password: ' PW; echo
+ * read -rsp 'Password for said_by___Justice: ' NEWPW; echo
+ *
+ * jq -n --arg p "$NEWPW" '$p' \
+ * | curl -sS -u "said_by___Rene__AJM__Veerman:$PW" -X PUT \
+ * http://127.0.0.1:5984/_node/_local/_config/admins/said_by___Justice \
+ * -H 'Content-Type: application/json' -d @-
  */
 
 class class_naComments {
@@ -683,259 +683,259 @@ class class_naComments {
             //echo $json; exit;
             if (is_null($rootItemJSON)) $rootItemJSON = $json;//str_replace('\/','/',substr($json,1  ,strlen($json)-2));
         };
-        $rootItemJSON = preg_replace('/#.*"/','"',$rootItemJSON);
-        $rootItemJSON = str_replace('\\/', '/', $rootItemJSON);
+            $rootItemJSON = preg_replace('/#.*"/','"',$rootItemJSON);
+            $rootItemJSON = str_replace('\\/', '/', $rootItemJSON);
 
 
 
-        // -------------------------------------------------
-        // 1. Extract the main page URL
-        // -------------------------------------------------
-        $pageUrl = '';
-        if ($rootItemJSON) {
-            $root = is_string($rootItemJSON) ? json_decode($rootItemJSON, true) : $rootItemJSON;
-            $pageUrl = is_array($root) ? ($root['url'] ?? '') : '';
-        }
-
-        // -------------------------------------------------
-        // 2. Prepare screenshots manager
-        // -------------------------------------------------
-        require_once dirname(__FILE__, 5) . '/boot.php';
-        require_once dirname(__FILE__, 5) . '/businessLogic/class.screenshots.php';
-        global $naWebOS;
-        $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb');
-        $screenshots = new naScreenshots($uDB2);
-
-        // Enqueue the main page
-        /*
-            *        if ($pageUrl) {
-            *            $screenshots->enqueue($pageUrl, [
-            *                'retain'   => 86400 * 7,
-            *                'priority' => 10
-            *            ]);
-}*/
-
-        // -------------------------------------------------
-        // 3. Ensure we have a screenshot for the main page
-        // -------------------------------------------------
-        $retainSeconds = 86400 * 7; // keep screenshots for 7 days (adjust as you like)
-
-        /*
-            *        if ($pageUrl) {
-            *            // This will return the existing ready one if still fresh,
-            *            // otherwise it enqueues a new job
-            *            $screenshots->enqueue($pageUrl, [
-            *                'retain'   => $retainSeconds,
-            *                'priority' => 10,          // high priority for the current page
-            *                'meta'     => ['source' => 'comments-header']
-            *            ]);
-}*/
-
-        // -------------------------------------------------
-        // 4. Optionally process a few jobs right now
-        //    (so the user often sees the new screenshot after a refresh)
-        // -------------------------------------------------
-        // Keep this number low so the page stays fast
-
-
-
-
-
-        // DISABLED FOR NOW, done from crontab -e (linux task scheduler) instead.
-        // see also README.md in the rooot of this repository.
-
-                // $screenshots->processQueue([
-                //     'maxJobs'      => 4,           // process max 2 jobs in this request
-                //     'sleepSeconds' => 0,
-                //     'verbose'      => false,
-                //     'releaseStale' => true
-                // ]);
-                //
-
-
-
-
-
-
-        // -------------------------------------------------
-        // 5. Continue with the normal comments rendering
-        // -------------------------------------------------
-        // ... your existing CouchDB query code for comments stays the same ...
-
-
-
-        global $naWebOS;
-        $db = $naWebOS->dbsAdmin->findConnection('couchdb');
-        $cdb = $db->cdb;
-        $in = &$_GET;
-        $fields = [
-            '_id', 'parentID', 'datetimeStr', 'categories',
-            'clientDatetime', 'clientTZoffset', 'clientIP', 'clientUsername',
-            'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
-            'msgHTML', 'hidden', 'attachments'
-        ];
-
-        $dbName = $db->dataSetName('cms_comments');
-        try {
-            $cdb->setDatabase($dbName, true);
-        } catch (Exception $e) {
-            return $e->getMessage();
-        }
-
-        // ── date range from the datepicker buttons ─────────────────────
-        $dateFrom = null;
-        $dateTo   = null;
-        if (is_array($post)) {
-            if (isset($post['dateFrom']) && $post['dateFrom'] !== '' && $post['dateFrom'] !== null) {
-                $dateFrom = (int)$post['dateFrom'];
+            // -------------------------------------------------
+            // 1. Extract the main page URL
+            // -------------------------------------------------
+            $pageUrl = '';
+            if ($rootItemJSON) {
+                $root = is_string($rootItemJSON) ? json_decode($rootItemJSON, true) : $rootItemJSON;
+                $pageUrl = is_array($root) ? ($root['url'] ?? '') : '';
             }
-            if (isset($post['dateTo']) && $post['dateTo'] !== '' && $post['dateTo'] !== null) {
-                $dateTo = (int)$post['dateTo'];
+
+            // -------------------------------------------------
+            // 2. Prepare screenshots manager
+            // -------------------------------------------------
+            require_once dirname(__FILE__, 5) . '/boot.php';
+            require_once dirname(__FILE__, 5) . '/businessLogic/class.screenshots.php';
+            global $naWebOS;
+            $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb');
+            $screenshots = new naScreenshots($uDB2);
+
+            // Enqueue the main page
+            /*
+             *        if ($pageUrl) {
+             *            $screenshots->enqueue($pageUrl, [
+             *                'retain'   => 86400 * 7,
+             *                'priority' => 10
+             *            ]);
+    }*/
+
+            // -------------------------------------------------
+            // 3. Ensure we have a screenshot for the main page
+            // -------------------------------------------------
+            $retainSeconds = 86400 * 7; // keep screenshots for 7 days (adjust as you like)
+
+            /*
+             *        if ($pageUrl) {
+             *            // This will return the existing ready one if still fresh,
+             *            // otherwise it enqueues a new job
+             *            $screenshots->enqueue($pageUrl, [
+             *                'retain'   => $retainSeconds,
+             *                'priority' => 10,          // high priority for the current page
+             *                'meta'     => ['source' => 'comments-header']
+             *            ]);
+    }*/
+
+            // -------------------------------------------------
+            // 4. Optionally process a few jobs right now
+            //    (so the user often sees the new screenshot after a refresh)
+            // -------------------------------------------------
+            // Keep this number low so the page stays fast
+
+
+
+
+
+            // DISABLED FOR NOW, done from crontab -e (linux task scheduler) instead.
+            // see also README.md in the rooot of this repository.
+
+            // $screenshots->processQueue([
+            //     'maxJobs'      => 4,           // process max 2 jobs in this request
+            //     'sleepSeconds' => 0,
+            //     'verbose'      => false,
+            //     'releaseStale' => true
+            // ]);
+            //
+
+
+
+
+
+
+            // -------------------------------------------------
+            // 5. Continue with the normal comments rendering
+            // -------------------------------------------------
+            // ... your existing CouchDB query code for comments stays the same ...
+
+
+
+            global $naWebOS;
+            $db = $naWebOS->dbsAdmin->findConnection('couchdb');
+            $cdb = $db->cdb;
+            $in = &$_GET;
+            $fields = [
+                '_id', 'parentID', 'datetimeStr', 'categories',
+                'clientDatetime', 'clientTZoffset', 'clientIP', 'clientUsername',
+                'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
+                'msgHTML', 'hidden', 'attachments'
+            ];
+
+            $dbName = $db->dataSetName('cms_comments');
+            try {
+                $cdb->setDatabase($dbName, true);
+            } catch (Exception $e) {
+                return $e->getMessage();
             }
-        }
-        // belt-and-suspenders: also accept raw $_POST
-        if ($dateFrom === null && isset($_POST['dateFrom']) && $_POST['dateFrom'] !== '') {
-            $dateFrom = (int)$_POST['dateFrom'];
-        }
-        if ($dateTo === null && isset($_POST['dateTo']) && $_POST['dateTo'] !== '') {
-            $dateTo = (int)$_POST['dateTo'];
-        }
 
-        $selector = [
-            'rootItemJSON' => $rootItemJSON
-        ];
-
-        if ($dateFrom !== null || $dateTo !== null) {
-            $range = [];
-            if ($dateFrom !== null) $range['$gte'] = $dateFrom;
-            if ($dateTo   !== null) $range['$lte'] = $dateTo;
-            $selector['clientDatetime'] = $range;
-        }
-
-        $findCommand = [
-            'selector' => $selector,
-            'fields'   => &$fields,
-            'limit'    => 200,
-            'sort'     => [ ['clientDatetime' => 'asc'] ],  // sort on the same field as the range
-            // when a range is active, prefer the datetime index; otherwise keep the page index
-            'use_index' => ($dateFrom !== null || $dateTo !== null)
-            ? 'by_clientDatetime'
-            : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
-        ];
-        //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
-        //echo '<pre>t555:'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
-        //exit();
-
-        $bm = 'abc';
-        $oldBM = 'def';
-        $results = [];
-        while ($bm!==$oldBM) {
-            if ($bm!=='abc') $findCommand['bookmark'] = $bm;
-            $call = $cdb->find($findCommand);
-            //echo '<pre>'; echo json_encode ($call, JSON_PRETTY_PRINT); echo '</pre>';
-
-            $oldBM = $bm;
-            if (
-                isset($call)
-                && property_exists($call,'body')
-                && property_exists($call->body, 'bookmark')
-                && is_string($call->body->bookmark)
-                && $call->body->bookmark !== ''
-                && $call->body->bookmark !== 'nil'
-            ) {
-                $bm = $call->body->bookmark;
-            } else {
-                $bm = 'abc';
-            };
-
-            $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
-        }
-        // a date window must include the parents of its replies, or those replies are not printed
-        $byId = array_column($results, null, '_id');
-        $tried = [];
-        do {
-            $missing = [];
-            foreach ($byId as $r) {
-                $pid = $r['parentID'] ?? '#';
-                if ($pid && $pid !== '#' && !isset($byId[$pid]) && !isset($tried[$pid])) $missing[$pid] = $tried[$pid] = true;
-            }
-            if ($missing) {
-                $call = $cdb->find([
-                    'selector' => ['_id' => ['$in' => array_map('strval', array_keys($missing))], 'rootItemJSON' => $rootItemJSON],
-                    'fields'   => $fields,
-                    'limit'    => count($missing)
-                ]);
-                foreach ($this->transformResults_findCommand($call) as $r) $byId[$r['_id']] = $r;
-            }
-        } while ($missing);
-        $results = array_values($byId);
-        usort($results, function ($a, $b) { return ($a['clientDatetime'] ?? 0) <=> ($b['clientDatetime'] ?? 0); });
-
-        // newest comment older than this window (0 = none), so the client can skip empty periods
-        $nextOlder = 0;
-        if ($dateFrom !== null) {
-            $call = $cdb->find([
-                'selector'  => ['rootItemJSON' => $rootItemJSON, 'clientDatetime' => ['$lt' => $dateFrom]],
-                'fields'    => ['clientDatetime'],
-                'sort'      => [['clientDatetime' => 'desc']],
-                'limit'     => 1,
-                'use_index' => 'by_clientDatetime'
-            ]);
-            $older = $this->transformResults_findCommand($call);
-            if ($older) $nextOlder = (int)$older[0]['clientDatetime'];
-        }
-
-        $this->applyHiddenCategories($results, $cdb);
-        //exit();
-
-        // Also scan the comments that were just loaded for any mentioned URLs
-        foreach ($results as &$comment) {
-            if (!empty($comment['msgHTML'])) {
-                $foundUrls = $this->extractUrlsFromHtml($comment['msgHTML']);
-                //echo json_encode($foundUrls,JSON_PRETTY_PRINT);
-                foreach ($foundUrls as $u) {
-                    $img = $screenshots->buildFilePath($u);
-                    global $naWebOS;
-                    $comment['msgHTML'] = str_replace ($u, $u, $comment['msgHTML']).'<br/><a href="'.htmlspecialchars($u).'" target="_blank"><img style="width:100%" src="'.str_replace($naWebOS->domainPath,'',$img['absolute']).'_thumb.png"/></a>';
-                    $screenshots->enqueue($u, [
-                        'retain'   => 86400 * 7,
-                        'priority' => 5,
-                        'meta'     => ['source' => 'comment-text']
-                    ]);
+            // ── date range from the datepicker buttons ─────────────────────
+            $dateFrom = null;
+            $dateTo   = null;
+            if (is_array($post)) {
+                if (isset($post['dateFrom']) && $post['dateFrom'] !== '' && $post['dateFrom'] !== null) {
+                    $dateFrom = (int)$post['dateFrom'];
+                }
+                if (isset($post['dateTo']) && $post['dateTo'] !== '' && $post['dateTo'] !== null) {
+                    $dateTo = (int)$post['dateTo'];
                 }
             }
-        }
+            // belt-and-suspenders: also accept raw $_POST
+            if ($dateFrom === null && isset($_POST['dateFrom']) && $_POST['dateFrom'] !== '') {
+                $dateFrom = (int)$_POST['dateFrom'];
+            }
+            if ($dateTo === null && isset($_POST['dateTo']) && $_POST['dateTo'] !== '') {
+                $dateTo = (int)$_POST['dateTo'];
+            }
 
-        // Process a couple of jobs right away
-        //$screenshots->processQueue([
-        //    'maxJobs' => 3,
-        //    'verbose' => false
-        //]);
+            $selector = [
+                'rootItemJSON' => $rootItemJSON
+            ];
 
-        $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
-        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
-        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
-        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-        . '↑ Load more (older)</a></div>';
+            if ($dateFrom !== null || $dateTo !== null) {
+                $range = [];
+                if ($dateFrom !== null) $range['$gte'] = $dateFrom;
+                if ($dateTo   !== null) $range['$lte'] = $dateTo;
+                $selector['clientDatetime'] = $range;
+            }
 
-        $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
-        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
-        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
-        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-        . '↓ Load more (newer)</a></div>';
+            $findCommand = [
+                'selector' => $selector,
+                'fields'   => &$fields,
+                'limit'    => 200,
+                'sort'     => [ ['clientDatetime' => 'asc'] ],  // sort on the same field as the range
+                // when a range is active, prefer the datetime index; otherwise keep the page index
+                'use_index' => ($dateFrom !== null || $dateTo !== null)
+                ? 'by_clientDatetime'
+                : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
+            ];
+            //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
+            //echo '<pre>t555:'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
+            //exit();
 
-        return
-        //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
-        $this->formatHeader($rootItemJSON)
-        //. $loadMoreTop
-        . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 184px);">'
-        .   '<div class="naComment_results">'
-        .     $this->formatResults($results, $post)
-        .   '</div>'
-        . '</div>'
-        //. $loadMoreBottom
-        . $this->formatFooter()
-        . '<span class="naComments_nextOlder" style="display:none">' . $nextOlder . '</span>';
+            $bm = 'abc';
+            $oldBM = 'def';
+            $results = [];
+            while ($bm!==$oldBM) {
+                if ($bm!=='abc') $findCommand['bookmark'] = $bm;
+                $call = $cdb->find($findCommand);
+                //echo '<pre>'; echo json_encode ($call, JSON_PRETTY_PRINT); echo '</pre>';
+
+                $oldBM = $bm;
+                if (
+                    isset($call)
+                    && property_exists($call,'body')
+                    && property_exists($call->body, 'bookmark')
+                    && is_string($call->body->bookmark)
+                    && $call->body->bookmark !== ''
+                    && $call->body->bookmark !== 'nil'
+                ) {
+                    $bm = $call->body->bookmark;
+                } else {
+                    $bm = 'abc';
+                };
+
+                $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
+            }
+            // a date window must include the parents of its replies, or those replies are not printed
+            $byId = array_column($results, null, '_id');
+            $tried = [];
+            do {
+                $missing = [];
+                foreach ($byId as $r) {
+                    $pid = $r['parentID'] ?? '#';
+                    if ($pid && $pid !== '#' && !isset($byId[$pid]) && !isset($tried[$pid])) $missing[$pid] = $tried[$pid] = true;
+                }
+                if ($missing) {
+                    $call = $cdb->find([
+                        'selector' => ['_id' => ['$in' => array_map('strval', array_keys($missing))], 'rootItemJSON' => $rootItemJSON],
+                                       'fields'   => $fields,
+                                       'limit'    => count($missing)
+                    ]);
+                    foreach ($this->transformResults_findCommand($call) as $r) $byId[$r['_id']] = $r;
+                }
+            } while ($missing);
+            $results = array_values($byId);
+            usort($results, function ($a, $b) { return ($a['clientDatetime'] ?? 0) <=> ($b['clientDatetime'] ?? 0); });
+
+            // newest comment older than this window (0 = none), so the client can skip empty periods
+            $nextOlder = 0;
+            if ($dateFrom !== null) {
+                $call = $cdb->find([
+                    'selector'  => ['rootItemJSON' => $rootItemJSON, 'clientDatetime' => ['$lt' => $dateFrom]],
+                    'fields'    => ['clientDatetime'],
+                    'sort'      => [['clientDatetime' => 'desc']],
+                    'limit'     => 1,
+                    'use_index' => 'by_clientDatetime'
+                ]);
+                $older = $this->transformResults_findCommand($call);
+                if ($older) $nextOlder = (int)$older[0]['clientDatetime'];
+            }
+
+            $this->applyHiddenCategories($results, $cdb);
+            //exit();
+
+            // Also scan the comments that were just loaded for any mentioned URLs
+            foreach ($results as &$comment) {
+                if (!empty($comment['msgHTML'])) {
+                    $foundUrls = $this->extractUrlsFromHtml($comment['msgHTML']);
+                    //echo json_encode($foundUrls,JSON_PRETTY_PRINT);
+                    foreach ($foundUrls as $u) {
+                        $img = $screenshots->buildFilePath($u);
+                        global $naWebOS;
+                        $comment['msgHTML'] = str_replace ($u, $u, $comment['msgHTML']).'<br/><a href="'.htmlspecialchars($u).'" target="_blank"><img style="width:100%" src="'.str_replace($naWebOS->domainPath,'',$img['absolute']).'_thumb.png"/></a>';
+                        $screenshots->enqueue($u, [
+                            'retain'   => 86400 * 7,
+                            'priority' => 5,
+                            'meta'     => ['source' => 'comment-text']
+                        ]);
+                    }
+                }
+            }
+
+            // Process a couple of jobs right away
+            //$screenshots->processQueue([
+            //    'maxJobs' => 3,
+            //    'verbose' => false
+            //]);
+
+            $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
+            . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
+            . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+            . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+            . '↑ Load more (older)</a></div>';
+
+            $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
+            . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
+            . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+            . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+            . '↓ Load more (newer)</a></div>';
+
+            return
+            //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
+            $this->formatHeader($rootItemJSON)
+            //. $loadMoreTop
+            . '<div class="vividScrollpane naComment_results_scroll" style="overflow:auto;overflow-y:auto;max-height:calc(100% - 184px);">'
+            .   '<div class="naComment_results">'
+            .     $this->formatResults($results, $post)
+            .   '</div>'
+            . '</div>'
+            //. $loadMoreBottom
+            . $this->formatFooter()
+            . '<span class="naComments_nextOlder" style="display:none">' . $nextOlder . '</span>';
     }
 
     public function transformResults_findCommand ($call) {
@@ -1022,14 +1022,14 @@ class class_naComments {
             'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
             '',
             'na.c.clearVisitedForCurrentPage(); if (window.naVividMenuInstance) window.naVividMenuInstance.resetVisited(); na.c.populateToolbarRightFromDom(); // rebuild clean',
-            '',
-            '',
-            1001, 'Reset visited',
-            'btnCssVividButton_outerBorder.png',
-            'btnCssVividButton.png',
-            'btnCssVividButton.purple1a.png',
-            'btnRefresh.png',
-            '', '', '', ''
+                                     '',
+                                     '',
+                                     1001, 'Reset visited',
+                                     'btnCssVividButton_outerBorder.png',
+                                     'btnCssVividButton.png',
+                                     'btnCssVividButton.purple1a.png',
+                                     'btnRefresh.png',
+                                     '', '', '', ''
         ).PHP_EOL
         .'</div>'.PHP_EOL;
         return $html;
@@ -1201,15 +1201,15 @@ class class_naComments {
                 'vividButton_icon_50x50 vbExpandComment', '_50x50', 'vbExpandComment',
                 '',
                 'na.c.onclick_btnExpandComment(event);',
-                '',
-                '',
+                                                '',
+                                                '',
 
-                1001, 'Expand comment',
-                'btnCssVividButton_outerBorder.png',
-                'btnCssVividButton.png',
-                'btnCssVividButton.greenYellow.png',
-                'btnPlus_shaded.png',
-                '', '', '', ''
+                                                1001, 'Expand comment',
+                                                'btnCssVividButton_outerBorder.png',
+                                                'btnCssVividButton.png',
+                                                'btnCssVividButton.greenYellow.png',
+                                                'btnPlus_shaded.png',
+                                                '', '', '', ''
             ).PHP_EOL;
             if ($t->userIsGovernmentAuthority())
                 $html .= $naWebOS->html_vividButton(
@@ -1219,193 +1219,193 @@ class class_naComments {
                     'vividButton_icon_50x50 vbExpandComment', '_50x50', 'vbExpandComment',
                     '',
                     'na.c.onclick_btnCommentAdminUI(event);',
-                    '',
-                    '',
+                                                    '',
+                                                    '',
 
-                    1001, 'Government authority tools',
-                    'btnCssVividButton_outerBorder.png',
-                    'btnCssVividButton.png',
-                    'btnCssVividButton.red1b.png',
-                    'btnJustice2.png',
-                    '', '', '', ''
+                                                    1001, 'Government authority tools',
+                                                    'btnCssVividButton_outerBorder.png',
+                                                    'btnCssVividButton.png',
+                                                    'btnCssVividButton.red1b.png',
+                                                    'btnJustice2.png',
+                                                    '', '', '', ''
                 ).PHP_EOL;
 
-            //echo '<pre style="color:yellow;background:purple;font-weight:bold;margin:10px;padding:10px;border-radius:10px">'; var_dump([$it['clientUsername'], $naUsername]); echo '</pre>';
-            if (
-                array_key_exists('clientUsername',$it)
-                && na_plainUsername_from_couchdbUsername($it['clientUsername'])
-                    == na_plainUsername_from_couchdbUsername($naUsername)) {
-                /*$html .= $naWebOS->html_vividButton(
-                *                        1001, 'float:right',
-                *
-                *                        'btnRemoveComment',
-                *                        'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                *                        '',
-                *                        'na.c.onclick_btnRemoveComment(event);',
-                *                        '',
-                *                        '',
-                *
-                *                        1001, 'Remove comment',
-                *                        'btnCssVividButton_outerBorder.png',
-                *                        'btnCssVividButton.png',
-                *                        $t->themes[$t->theme]['btnDeleteComment'],
-                *                        'btnTrashcan_red.png',
-                *                        '', '', '', ''
-                *                    ).PHP_EOL;
-                */
-                // $html .= $naWebOS->html_vividButton(
-                //     1001, 'float:right',
-                //     'btnEditComment',
-                //     'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                //     '',
-                //     'na.c.onclick_btnEditComment(event);',
-                //                                     '',
-                //                                     '',
-                //                                     1001, 'Edit comment',
-                //                                     'btnCssVividButton_outerBorder.png',
-                //                                     'btnCssVividButton.png',
-                //                                     $t->themes[$t->theme]['btnEditComment'],
-                //                                     'btnDocument.png',          // or any icon you already have
-                //                                     '', '', '', ''
-                // ).PHP_EOL;
-                $h = (
-                    array_key_exists('hidden',$it)
-                    && $it['hidden']
-                );
-                if ($h) {
-                    $filter = 'opacity:0.4;filter:greyscale(1) brightness(0.6)';
-                } else {
-                    $filter = '';
-                }
-                $isOwner = (
-                    array_key_exists('clientUsername', $it)
+                //echo '<pre style="color:yellow;background:purple;font-weight:bold;margin:10px;padding:10px;border-radius:10px">'; var_dump([$it['clientUsername'], $naUsername]); echo '</pre>';
+                if (
+                    array_key_exists('clientUsername',$it)
                     && na_plainUsername_from_couchdbUsername($it['clientUsername'])
-                    === na_plainUsername_from_couchdbUsername($naUsername)
-                );
-                // var_dump($isOwner);exit; //returns true for my data.
-                $isAuth  = $t->userIsGovernmentAuthority();
-
-                if ($isOwner || $isAuth) {
-
-                    // Edit button – only for the real owner
-                    if ($isOwner) {
-                        $html .= $naWebOS->html_vividButton(
-                            1001, 'float:right',
-                            'btnEditComment',
-                            'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                            '',
-                            'na.c.onclick_btnEditComment(event);',
-                                                            '',
-                                                            '',
-                                                            1001, 'Edit comment',
-                                                            'btnCssVividButton_outerBorder.png',
-                                                            'btnCssVividButton.png',
-                                                            $t->themes[$t->theme]['btnEditComment'],
-                                                            'btnDocument2.png',
-                                                            '', '', '', ''
-                        ).PHP_EOL;
-                    }
-
-                    // Hide / Categories button – owner OR authority
-                    $h = (array_key_exists('hidden', $it) && $it['hidden']);
-                    $filter = $h ? 'opacity:0.4;filter:greyscale(1) brightness(0.6)' : '';
-
+                    == na_plainUsername_from_couchdbUsername($naUsername)) {
+                    /*$html .= $naWebOS->html_vividButton(
+                     *                        1001, 'float:right',
+                     *
+                     *                        'btnRemoveComment',
+                     *                        'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                     *                        '',
+                     *                        'na.c.onclick_btnRemoveComment(event);',
+                     *                        '',
+                     *                        '',
+                     *
+                     *                        1001, 'Remove comment',
+                     *                        'btnCssVividButton_outerBorder.png',
+                     *                        'btnCssVividButton.png',
+                     *                        $t->themes[$t->theme]['btnDeleteComment'],
+                     *                        'btnTrashcan_red.png',
+                     *                        '', '', '', ''
+                     *                    ).PHP_EOL;
+                     */
                     // $html .= $naWebOS->html_vividButton(
-                    //     1001, 'float:right;'.$filter,
-                    //     'btnHideComment',
+                    //     1001, 'float:right',
+                    //     'btnEditComment',
                     //     'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
                     //     '',
-                    //     'na.c.onclick_btnToggleHidden(event);',   // now opens the categories dialog
-                    //                                     ($h ? 'Show / Categories' : 'Hide / Categories'),
+                    //     'na.c.onclick_btnEditComment(event);',
                     //                                     '',
-                    //                                     1001, '(Un)hide & manage categories',
+                    //                                     '',
+                    //                                     1001, 'Edit comment',
                     //                                     'btnCssVividButton_outerBorder.png',
                     //                                     'btnCssVividButton.png',
-                    //                                     $t->themes[$t->theme]['btnHideComment'] ?? $t->themes[$t->theme]['btnEditComment'],
-                    //                                     '1660_blk_19329_zoom.upperBodyOnly.256x256.png',
+                    //                                     $t->themes[$t->theme]['btnEditComment'],
+                    //                                     'btnDocument.png',          // or any icon you already have
                     //                                     '', '', '', ''
                     // ).PHP_EOL;
-
-                    // Dedicated Categories button (same visibility)
-                    $html .= $naWebOS->html_vividButton(
-                        1001, 'float:right',
-                        'btnManageCategories',
-                        'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                        '',
-                        'na.c.onclick_btnManageCategories(event);',
-                        '',
-                        '',
-                        1001, 'Manage categories',
-                        'btnCssVividButton_outerBorder.png',
-                        'btnCssVividButton.png',
-                        $t->themes[$t->theme]['btnManageCategories'],
-                        'btnDocumentAdd.png',          // swap for a folder/playlist icon if you have one
-                        '', '', '', ''
-                    ).PHP_EOL;
-
-                    if ($isOwner) {
-                        $html .= html_viewHistoryButton($it['_id'], [
-                            'title'        => 'Comment Revision History',
-                            'contentField' => 'snapshot.msgHTML',
-                            'database'     => 'cms_comments',
-                            'limit'        => 55500
-                        ]);
+                    $h = (
+                        array_key_exists('hidden',$it)
+                        && $it['hidden']
+                    );
+                    if ($h) {
+                        $filter = 'opacity:0.4;filter:greyscale(1) brightness(0.6)';
+                    } else {
+                        $filter = '';
                     }
-                }
+                    $isOwner = (
+                        array_key_exists('clientUsername', $it)
+                        && na_plainUsername_from_couchdbUsername($it['clientUsername'])
+                        === na_plainUsername_from_couchdbUsername($naUsername)
+                    );
+                    // var_dump($isOwner);exit; //returns true for my data.
+                    $isAuth  = $t->userIsGovernmentAuthority();
 
- // History-knop alleen voor Government Authorities
-                if ($t->userIsGovernmentAuthority()) {
-                $html .= $naWebOS->html_vividButton(
-                    1001, 'float:right',
-                    'btnViewHistory',
-                    'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                    '',
-                    'na.c.onclick_btnViewHistory(event);',
-                    '',
-                    '',
-                    1001, 'Audit History',
-                    'btnCssVividButton_outerBorder.png',
-                    'btnCssVividButton.png',
-                    $this->themes[$this->theme]['btnHistory'] ?? 'btnCssVividButton.redStone.png',
-                    'btnDocument.png',
-                    '', '', '', ''
-                );
- };
+                    if ($isOwner || $isAuth) {
+
+                        // Edit button – only for the real owner
+                        if ($isOwner) {
+                            $html .= $naWebOS->html_vividButton(
+                                1001, 'float:right',
+                                'btnEditComment',
+                                'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                                '',
+                                'na.c.onclick_btnEditComment(event);',
+                                                                '',
+                                                                '',
+                                                                1001, 'Edit comment',
+                                                                'btnCssVividButton_outerBorder.png',
+                                                                'btnCssVividButton.png',
+                                                                $t->themes[$t->theme]['btnEditComment'],
+                                                                'btnDocument2.png',
+                                                                '', '', '', ''
+                            ).PHP_EOL;
+                        }
+
+                        // Hide / Categories button – owner OR authority
+                        $h = (array_key_exists('hidden', $it) && $it['hidden']);
+                        $filter = $h ? 'opacity:0.4;filter:greyscale(1) brightness(0.6)' : '';
+
+                        // $html .= $naWebOS->html_vividButton(
+                        //     1001, 'float:right;'.$filter,
+                        //     'btnHideComment',
+                        //     'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                        //     '',
+                        //     'na.c.onclick_btnToggleHidden(event);',   // now opens the categories dialog
+                        //                                     ($h ? 'Show / Categories' : 'Hide / Categories'),
+                        //                                     '',
+                        //                                     1001, '(Un)hide & manage categories',
+                        //                                     'btnCssVividButton_outerBorder.png',
+                        //                                     'btnCssVividButton.png',
+                        //                                     $t->themes[$t->theme]['btnHideComment'] ?? $t->themes[$t->theme]['btnEditComment'],
+                        //                                     '1660_blk_19329_zoom.upperBodyOnly.256x256.png',
+                        //                                     '', '', '', ''
+                        // ).PHP_EOL;
+
+                        // Dedicated Categories button (same visibility)
+                        $html .= $naWebOS->html_vividButton(
+                            1001, 'float:right',
+                            'btnManageCategories',
+                            'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                            '',
+                            'na.c.onclick_btnManageCategories(event);',
+                                                            '',
+                                                            '',
+                                                            1001, 'Manage categories',
+                                                            'btnCssVividButton_outerBorder.png',
+                                                            'btnCssVividButton.png',
+                                                            $t->themes[$t->theme]['btnManageCategories'],
+                                                            'btnDocumentAdd.png',          // swap for a folder/playlist icon if you have one
+                                                            '', '', '', ''
+                        ).PHP_EOL;
+
+                        if ($isOwner) {
+                            $html .= html_viewHistoryButton($it['_id'], [
+                                'title'        => 'Comment Revision History',
+                                'contentField' => 'snapshot.msgHTML',
+                                'database'     => 'cms_comments',
+                                'limit'        => 55500
+                            ]);
+                        }
+                    }
+
+                    // History-knop alleen voor Government Authorities
+                    if ($t->userIsGovernmentAuthority()) {
+                        $html .= $naWebOS->html_vividButton(
+                            1001, 'float:right',
+                            'btnViewHistory',
+                            'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                            '',
+                            'na.c.onclick_btnViewHistory(event);',
+                                                            '',
+                                                            '',
+                                                            1001, 'Audit History',
+                                                            'btnCssVividButton_outerBorder.png',
+                                                            'btnCssVividButton.png',
+                                                            $this->themes[$this->theme]['btnHistory'] ?? 'btnCssVividButton.redStone.png',
+                                                            'btnDocument.png',
+                                                            '', '', '', ''
+                        );
+                    };
 
 
-                // $html .= html_viewHistoryButton($it['_id'], [
-                //     'title'        => 'Comment Revision History',
-                //     'contentField' => 'snapshot.msgHTML',   // or just 'msgHTML' if you kept the old format
-                //     'database' => 'cms_comments',
-                //     'limit'        => 55500
-                // ]);
-            }
-            $html .= "\t".'<div style="display:none">'.PHP_EOL;
-            $html .= "\t\t".'<span class="naComment_id">'.$it['_id'].'</span>'.PHP_EOL;
-            $html .= "\t\t".'<span class="naComment_parentID">'.($it['parentID'] ?? '#').'</span>'.PHP_EOL;
-            if (array_key_exists('clientIP', $it)) {
-                $html .= "\t\t".'<span class="naComment_clientIP">'.$it['clientIP'].'</span>'.PHP_EOL;
-            }
-            $html .= "\t\t".'<span class="naComment_clientDatetime">'.($it['clientDatetime'] ?? '').'</span>'.PHP_EOL;
-            $html .= "\t\t".'<span class="naComment_clientTZoffset">'.($it['clientTZoffset'] ?? 0).'</span>'.PHP_EOL;
-            if (array_key_exists('clientUsername', $it)) {
-                $html .= "\t\t".'<span class="naComment_clientUsername">'.na_plainUsername_from_couchdbUsername($it['clientUsername']).'</span>'.PHP_EOL;
-            }
-            $html .= "\t".'</div>'.PHP_EOL;
+                    // $html .= html_viewHistoryButton($it['_id'], [
+                    //     'title'        => 'Comment Revision History',
+                    //     'contentField' => 'snapshot.msgHTML',   // or just 'msgHTML' if you kept the old format
+                    //     'database' => 'cms_comments',
+                    //     'limit'        => 55500
+                    // ]);
+                    }
+                    $html .= "\t".'<div style="display:none">'.PHP_EOL;
+                    $html .= "\t\t".'<span class="naComment_id">'.$it['_id'].'</span>'.PHP_EOL;
+                    $html .= "\t\t".'<span class="naComment_parentID">'.($it['parentID'] ?? '#').'</span>'.PHP_EOL;
+                    if (array_key_exists('clientIP', $it)) {
+                        $html .= "\t\t".'<span class="naComment_clientIP">'.$it['clientIP'].'</span>'.PHP_EOL;
+                    }
+                    $html .= "\t\t".'<span class="naComment_clientDatetime">'.($it['clientDatetime'] ?? '').'</span>'.PHP_EOL;
+                    $html .= "\t\t".'<span class="naComment_clientTZoffset">'.($it['clientTZoffset'] ?? 0).'</span>'.PHP_EOL;
+                    if (array_key_exists('clientUsername', $it)) {
+                        $html .= "\t\t".'<span class="naComment_clientUsername">'.na_plainUsername_from_couchdbUsername($it['clientUsername']).'</span>'.PHP_EOL;
+                    }
+                    $html .= "\t".'</div>'.PHP_EOL;
 
-            $html .= "\t".'<div class="naComment_header">';
-            if (
-                array_key_exists('clientUsername', $it)
-                && is_string($it['clientUsername'])
-                && trim($it['clientUsername'])!==''
-            ) {
-                $u = na_plainUsername_from_couchdbUsername($it['clientUsername']);
-            } else {
-                $u = 'Guest';
-            }
-            global $users;
-            if (!isset($users[$u])) $users[$u] = [];
-            $users[$u] = negotiateOptions ($users[$u], $t->fetchUserRecord($u));
+                    $html .= "\t".'<div class="naComment_header">';
+                    if (
+                        array_key_exists('clientUsername', $it)
+                        && is_string($it['clientUsername'])
+                        && trim($it['clientUsername'])!==''
+                    ) {
+                        $u = na_plainUsername_from_couchdbUsername($it['clientUsername']);
+                    } else {
+                        $u = 'Guest';
+                    }
+                    global $users;
+                    if (!isset($users[$u])) $users[$u] = [];
+                    $users[$u] = negotiateOptions ($users[$u], $t->fetchUserRecord($u));
             global $naDebugStartup;
             if ($naDebugStartup) {
                 echo '<pre>'.json_encode($users,JSON_PRETTY_PRINT).'</pre>';
@@ -1479,13 +1479,13 @@ class class_naComments {
 
 
 
-        //$html .= $t->mode.'<br/>';
-        // $it2 = $it;
-        // $p = [];
-         //echo '<pre>'; var_dump ($t->mode); var_dump ($dbg); echo '</pre>';
+            //$html .= $t->mode.'<br/>';
+            // $it2 = $it;
+            // $p = [];
+            //echo '<pre>'; var_dump ($t->mode); var_dump ($dbg); echo '</pre>';
 
-        //walkArray ($it2, $it2, null, 'wav', false, $p);
-        //$html .= '<pre>'.json_encode($dbg,JSON_PRETTY_PRINT).'</pre>';
+            //walkArray ($it2, $it2, null, 'wav', false, $p);
+            //$html .= '<pre>'.json_encode($dbg,JSON_PRETTY_PRINT).'</pre>';
 
 
 
@@ -2527,13 +2527,13 @@ class class_naComments {
             $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb'); // adjust as needed
             $screenshots = new naScreenshots($uDB2);
             /*
-            $screenshots->processQueue([
-                'maxJobs'      => 4, // keep this low for now (page load speed greatly affected, as is server CPU speed)
-                'sleepSeconds' => 0,
-                'verbose'      => false,
-                'releaseStale' => true
-            ]);
-            */
+             *            $screenshots->processQueue([
+             *                'maxJobs'      => 4, // keep this low for now (page load speed greatly affected, as is server CPU speed)
+             *                'sleepSeconds' => 0,
+             *                'verbose'      => false,
+             *                'releaseStale' => true
+             *            ]);
+             */
 
 
             $html = '<div class="naComment_linkedScreenshots" style="margin-left:140px;margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
@@ -2784,11 +2784,19 @@ class class_naComments {
         $db  = $naWebOS->dbs->findConnection('couchdb');
         $cdb = $db->cdb;
         $cdb->setDatabase($db->dataSetName('cms_comments'), true);
-        $selector = ['type' => 'commentCategory', 'createdBy' => $naUsername ?: 'anonymous'];
+        $selector = ['type' => 'commentCategory'];
         if ($onlyThisUrl) $selector['url'] = $url;
 
         $call = $cdb->find(['selector' => $selector, 'limit' => 500]);
         $out  = json_decode(json_encode($call->body->docs ?? []), true);
+
+        // authorities see all; others see their own, however the username is prefixed
+        if (!$this->userIsGovernmentAuthority()) {
+            $me  = na_plainUsername_from_couchdbUsername($naUsername ?: 'anonymous');
+            $out = array_values(array_filter($out, function ($c) use ($me) {
+                return na_plainUsername_from_couchdbUsername($c['createdBy'] ?? '') === $me;
+            }));
+        }
         usort($out, function ($a, $b) { return strcasecmp($a['name'], $b['name']); });
         return $out;
     }
@@ -2841,7 +2849,7 @@ class class_naComments {
             'categories'      => $categories,
             'current'         => $membership['current'],
             'history'         => array_values($historyEnriched),
-            'commentHidden'   => false   // filled by caller if needed
+                         'commentHidden'   => false   // filled by caller if needed
         ]);
     }
 

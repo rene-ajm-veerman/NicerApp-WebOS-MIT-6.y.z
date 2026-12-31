@@ -785,7 +785,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     toolbarItemMouseOver : function (el, event) {
         if (!el) return;
         $('#siteComments').css({width:$(window).width()/4});
-        na.desktop.resize();
         clearTimeout(el._naHideTimer);
         el._naHideTimer = null;
 

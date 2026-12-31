@@ -2784,7 +2784,6 @@ class class_naComments {
         $db  = $naWebOS->dbs->findConnection('couchdb');
         $cdb = $db->cdb;
         $cdb->setDatabase($db->dataSetName('cms_comments'), true);
-
         $selector = ['type' => 'commentCategory', 'createdBy' => $naUsername ?: 'anonymous'];
         if ($onlyThisUrl) $selector['url'] = $url;
 

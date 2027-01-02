@@ -50,7 +50,7 @@ class class_naComments {
     {
         global $naUsername, $naWebOS;
 
-        //echo $naUsername; exit;
+        //echo 't330:'.$naUsername; exit;
 
         if (empty($naUsername)) {
             return false;
@@ -74,9 +74,10 @@ class class_naComments {
             if (is_string($groups)) {
                 $groups = [$groups];
             }
+            //echo '<pre>t332A:'; var_dump($groups); echo '</pre>'; exit;
 
             $allowed = [
-                $naWebOS->domainForDB.'___Government__Authorities'
+                $naWebOS->domainForDB.'___Government__Authority'
             ];
             //echo '<pre>t332:'; var_dump($allowed); echo '</pre>'; exit;
 

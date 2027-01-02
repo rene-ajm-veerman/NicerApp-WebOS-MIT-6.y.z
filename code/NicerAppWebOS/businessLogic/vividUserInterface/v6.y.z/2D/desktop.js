@@ -318,7 +318,7 @@ na.desktop = na.d = {
                 for (var i=0; i<section.order.length; i++) {
                     var divID = section.order[i];
 
-                    if (sectionIdx=='11' && divID=='#siteContent') debugger;
+                    //if (sectionIdx=='11' && divID=='#siteContent') debugger;
                     //if (divID=='#siteComments') debugger;
 
 
@@ -587,7 +587,7 @@ na.desktop = na.d = {
             }
 
             na.m.log (101, fncn+' : calculated divs : '+JSON.stringify(divs), false);
-            debugger;
+            //debugger;
 
             /*
             for (var i=0; i<na.d.g.divs.length; i++) {

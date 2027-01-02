@@ -32,8 +32,8 @@ $_SESSION['cdb_pw'] = $_POST['pw'];
 
 try {
     //$cdb_authSession_cookie = $cdb->login($username, $_POST['pw'], Sag::$AUTH_COOKIE);
-
-    $xec = 'curl -vD - -X POST http://'.rawurlencode($username).':'.rawurlencode($_POST['pw']).'@127.0.0.1:5984/_session -d \'name='.escapeshellarg($username).'&password='.escapeshellarg($_POST['pw']).'\'';
+/*
+    $xec = 'curl -vD - -X POST http://'.rawurlencode($username).':'.rawurlencode($_POST['pw']).'@127.0.0.1:5984/_session -d "name='.escapeshellarg($username).'&password='.escapeshellarg($_POST['pw']).'"';
     exec ($xec, $output, $result);
     if ($debug) { echo '<pre>'; var_dump ($xec); echo PHP_EOL; var_dump ($output); echo '</pre>'; };
     preg_match_all('/=(.*?);/', $output[6], $output2);
@@ -48,8 +48,36 @@ try {
         //echo '<pre>'; var_dump ($xecA); echo PHP_EOL; var_dump ($outputA); echo '</pre>';
 
         echo 'status : Failed.'.PHP_EOL;
-    }
+        }*/
 
+    $ch = curl_init('http://127.0.0.1:5984/_session');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => http_build_query([
+            'name'     => $username,
+            'password' => $_POST['pw'] ?? '',
+        ]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HEADER         => true,  // keeps Set-Cookie (AuthSession) in the response
+    ]);
+    $response = curl_exec($ch);
+    $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error    = curl_error($ch);
+
+    $ok = ($status === 200);
+    if ($ok && preg_match('/^Set-Cookie:\s*AuthSession=([^;\r\n]+)/mi', $response, $m)) {
+        $maxAge = preg_match('/Max-Age=(\d+)/i', $response, $a) ? (int)$a[1] : 600;
+        setcookie('cdb_authSession_cookie', $m[1], [
+            'expires'  => time() + $maxAge,
+                  'path'     => '/',
+                  'domain'   => $naWebOS->domain,
+                  'secure'   => true,
+                  'samesite' => 'Lax',
+        ]);
+    } else {
+        $ok = false;
+        error_log("CouchDB login failed: HTTP $status $error");
+    }
 } catch (Exception $e) {
     echo 'status : Failed.<br/>'.PHP_EOL;
     echo '$cdbDomain."___".$username='.$username.', $e->getMessage() = '.$e->getMessage();
@@ -135,7 +163,7 @@ if ($callOK) {
     //var_dump (empty($_POST['rememberme'])); echo PHP_EOL;
     //var_dump ($_COOKIE);
 */
-    echo 'status : Success';
+    if ($ok) echo 'status : Success';
 //} else {
   //  echo 'status : Failed';
 //}
